@@ -33,10 +33,9 @@ input:focus-visible {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: minmax(clamp(95px, 22svh, 210px), max-content) minmax(
-      290px,
-      1fr
-    ) auto;
+  grid-template-rows:
+    minmax(clamp(95px, 22svh, 210px), max-content) minmax(290px, 1fr)
+    auto;
   min-height: max(510px, 100svh);
   padding: clamp(12px, 3vw, 28px);
   overflow: clip;
@@ -542,10 +541,9 @@ dialog p {
   #experience {
     padding: 14px 12px;
     min-height: max(480px, 100svh);
-    grid-template-rows: minmax(clamp(92px, 22svh, 210px), max-content) minmax(
-        245px,
-        1fr
-      ) auto;
+    grid-template-rows:
+      minmax(clamp(92px, 22svh, 210px), max-content) minmax(245px, 1fr)
+      auto;
   }
   .dialogue {
     margin-left: 23vw;
@@ -1405,11 +1403,61 @@ button:focus-visible {
 .mixx-holo:is(.anim-float, .anim-walk) .mixx-body-wrap {
   transform: translateY(var(--bob, 0px));
 }
+/* Keep the shoes and curved legs in the same 248 x 258 local space. */
+.walking-legs,
+.palm-fist {
+  display: none;
+}
+.glove-pose[data-pose='fist'] .palm-fist {
+  display: inline;
+}
+.glove-pose[data-pose='fist'] :is(.palm-rest, .palm-open) {
+  display: none;
+}
+.mixx-holo:is(.anim-float, .anim-walk) .walking-legs {
+  display: block;
+  z-index: 2;
+  fill: none;
+  stroke: #311913;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+#rightShin {
+  stroke: #492518;
+}
 .leg-left {
-  translate: var(--stride, 0px) var(--left-lift, 0px);
+  --foot-x: var(--left-x, 0px);
+  --foot-y: var(--left-y, 0px);
+  --ankle: var(--left-roll, 0rad);
+  --toe: var(--left-toe, 1);
 }
 .leg-right {
-  translate: calc(-1 * var(--stride, 0px)) var(--right-lift, 0px);
+  --foot-x: var(--right-x, 0px);
+  --foot-y: var(--right-y, 0px);
+  --ankle: var(--right-roll, 0rad);
+  --toe: var(--right-toe, 1);
+}
+.mixx-holo:is(.anim-float, .anim-walk) .leg {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  translate: var(--foot-x) var(--foot-y);
+}
+.mixx-holo:is(.anim-float, .anim-walk) .boot {
+  rotate: var(--ankle);
+  scale: var(--toe) 1;
+}
+.mixx-holo:is(.anim-float, .anim-walk) .clock-body {
+  transform: translateX(-50%) perspective(560px) rotateY(var(--yaw, 0deg));
+  filter: drop-shadow(var(--rim, 0px) 1px 0 #983f18);
+}
+.clock-body .face,
+.clock-body .nose-dot {
+  translate: var(--look, 0px) 0;
+}
+#pupilLeft,
+#pupilRight {
+  translate: var(--gaze, 0px) 0;
 }
 .mixx-holo .boot {
   filter: drop-shadow(0 2px 1px #41170199);
@@ -1425,7 +1473,19 @@ button:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   .mixx-holo .clock-body {
     rotate: var(--tilt, 0deg);
-    translate: 0 var(--nod, 0px);
-    transition: rotate 90ms linear, translate 90ms linear;
+    translate: var(--lean, 0px) var(--nod, 0px);
+    transition:
+      rotate 90ms linear,
+      translate 90ms linear;
   }
+}
+
+/* The near arm crosses the dial, while the far glove passes behind it. */
+[data-profile='right'] .limb-art-left,
+[data-profile='left'] .limb-art-right {
+  z-index: 7;
+}
+[data-profile='right'] .limb-art-right + .hand-layer,
+[data-profile='left'] .limb-art-left + .hand-layer {
+  z-index: 4;
 }

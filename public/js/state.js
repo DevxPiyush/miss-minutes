@@ -3,6 +3,7 @@ export const state = {
   expression: 'happy',
   animation: 'float',
   speaking: false,
+  writing: false,
   voiceEnabled: true,
   history: [],
   busy: false,

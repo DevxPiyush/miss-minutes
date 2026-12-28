@@ -291,3 +291,50 @@ test('spoken conversation keeps walking, nods on words and ignores canceled spee
   assert.equal(style['--nod'], '0px');
   assert.equal(h.element('speechBubble').textContent, u.text);
 });
+
+test('looks ahead, turns at the edge and faces the user while typing', async () => {
+  const h = await browserHarness();
+  const body = h.element('mixxHolo').style;
+  const scene = h.element('experience').style;
+  h.advance(38);
+  assert.ok(parseFloat(body['--yaw']) > 15);
+  assert.equal(parseFloat(scene['--travel']), 0);
+  h.advance(80);
+  assert.ok(parseFloat(scene['--travel']) > 0);
+  h.advance(170);
+  assert.ok(parseFloat(body['--yaw']) < -15);
+  h.element('chatInput').events.input();
+  h.advance(45);
+  assert.ok(Math.abs(parseFloat(body['--yaw'])) < 1);
+  const x = scene['--travel'];
+  h.advance(25);
+  assert.equal(scene['--travel'], x);
+});
+test('question cues raise both palms during a spoken reply', async () => {
+  const h = await browserHarness({
+    answers: [{ reply: 'How are you?', gesture: 'float', expression: 'happy' }],
+  });
+  await h.submit('Hi');
+  h.spoken[0].onboundary({ name: 'word', charIndex: 0, charLength: 3 });
+  h.advance(23);
+  for (const side of ['l', 'r'])
+    assert.equal(h.element(side + 'Palm').attrs['data-pose'], 'open');
+});
+
+test('walking crosses the legs, lifts each boot and closes the gloves', async () => {
+  const h = await browserHarness();
+  const body = h.element('mixxHolo');
+  const samples = [];
+  for (let frame = 0; frame < 84; frame++) {
+    h.advance(1);
+    samples.push(
+      ['left-x', 'right-x', 'left-y', 'right-y'].map((key) =>
+        parseFloat(body.style['--' + key]),
+      ),
+    );
+  }
+  assert.ok(samples.some(([left, right]) => left - right > 60));
+  assert.ok(samples.some(([, , left, right]) => left < right - 12));
+  assert.ok(samples.some(([, , left, right]) => right < left - 12));
+  assert.equal(h.element('lPalm').attrs['data-pose'], 'fist');
+});

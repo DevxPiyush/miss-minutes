@@ -87,83 +87,179 @@ function setAnimation(a, ms = 0) {
   animations.forEach((x) => holo.classList.remove('anim-' + x));
   holo.classList.add('anim-' + a);
   state.animation = a;
+  if (state.busy) desk.attention = 0;
   if (a === 'walk') desk.pause = 0;
   if (ms) movementTimer = setTimeout(() => setAnimation('float'), ms);
 }
 // Travel in character-local pixels. A planted boot moves back at the
 // same speed as the body moves forward, with the other foot in the air.
+const stepLength = 52;
 const desk = {
   scale: 1,
   limit: 0,
   x: 0,
   direction: 1,
   pause: 700,
-  phase: 0,
+  phase: 1.5 * Math.PI,
   moving: false,
   speed: 0,
   beat: 0,
   hand: 1,
   sinceBeat: 1000,
+  yaw: 0,
+  gaze: 0,
+  attention: 0,
+  cue: 'present',
+  duration: 600,
+  weight: 0,
 };
+const poses = {
+  present: [92, 120, 120, 138, 119, 113, 16],
+  offer: [94, 123, 124, 152, 125, 124, 26],
+  question: [96, 124, 120, 130, 116, 99, 20],
+  celebrate: [98, 120, 122, 98, 111, 71, -8],
+  heart: [96, 132, 86, 166, 60, 145, -18],
+  listen: [86, 134, 102, 165, 67, 163, -10],
+};
+$('chatInput').addEventListener('input', () => {
+  desk.attention = 2400;
+});
 export function accentWord(word) {
-  if (reduced.matches || desk.sinceBeat < 750) return;
-  if (word.length < 5 && desk.sinceBeat < 1400) return;
+  if (reduced.matches) return;
+  let cue = 'present';
+  if (/\?$/.test(word) || /^(what|why|how|which|where)\b/i.test(word))
+    cue = 'question';
+  else if (
+    /^(wow|yay|amazing|awesome|congrats|congratulations|hooray|fantastic)\b/i.test(
+      word,
+    )
+  )
+    cue = 'celebrate';
+  else if (/^(sorry|understand|feel|care|love|here|worry)\b/i.test(word))
+    cue = 'heart';
+  else if (
+    /^(first|next|then|finally|try|imagine|example|look|consider)\b/i.test(word)
+  )
+    cue = 'offer';
+  if (desk.sinceBeat < (cue === 'present' ? 850 : 480)) return;
+  if (cue === 'present' && word.length < 5 && desk.sinceBeat < 1400) return;
+  desk.cue = cue;
+  desk.duration = cue === 'heart' ? 1050 : cue === 'present' ? 560 : 800;
   desk.sinceBeat = 0;
   desk.hand *= -1;
 }
 function updateExpressionMotion(dt) {
   desk.sinceBeat += dt;
-  const progress = Math.min(1, desk.sinceBeat / 560);
+  const progress = Math.min(1, desk.sinceBeat / desk.duration);
   desk.beat =
-    state.speaking && !reduced.matches ? Math.sin(progress * Math.PI) ** 2 : 0;
-  const sway = desk.moving ? Math.sin(desk.phase) * 1.2 : 0;
+    (state.speaking || state.writing) && !reduced.matches
+      ? Math.sin(progress * Math.PI) ** 2
+      : 0;
+  const sway = desk.weight * Math.sin(desk.phase) * 1.8;
   holo.style.setProperty('--tilt', sway + desk.beat * desk.hand * 3 + 'deg');
   holo.style.setProperty('--nod', desk.beat * 3 + 'px');
 }
 function stepOnDesk(dt) {
   const requested = state.animation === 'walk';
-  const idle = state.animation === 'float' && !state.busy;
+  desk.attention = Math.max(0, desk.attention - dt);
+  const listening = desk.attention > 0 || state.busy;
   const gentle = ['sad', 'concerned', 'bored'].includes(state.expression);
-  const enabled = !reduced.matches && (requested || idle);
+  const talking = state.speaking || state.writing;
+  const enabled =
+    !reduced.matches &&
+    !listening &&
+    (requested || state.animation === 'float');
   desk.pause = Math.max(0, desk.pause - dt);
-  const pace = requested
-    ? 0.056
-    : gentle
-      ? 0.023
-      : state.speaking
-        ? 0.034
-        : 0.046;
-  const remaining = desk.limit - desk.direction * desk.x;
-  const targetSpeed =
-    pace * Math.min(1, Math.sqrt(Math.max(0, remaining) / 12));
-  const moving = enabled && desk.limit > 0 && !desk.pause;
+  // Eyes turn first. Begin moving only after the body has started to pivot.
+  const looking = enabled && desk.pause < 390 && desk.limit > 0;
+  const heading = looking ? desk.direction : 0;
+  const focus = talking && !requested ? 0.38 : 1;
+  desk.gaze += (heading * focus - desk.gaze) * (1 - Math.exp(-dt / 68));
+  desk.yaw += (desk.gaze - desk.yaw) * (1 - Math.exp(-dt / 170));
+  if (reduced.matches) desk.yaw = desk.gaze = 0;
+  const pace = requested ? 0.133 : gentle ? 0.066 : talking ? 0.078 : 0.107;
+  const remaining = Math.max(0, desk.limit - desk.direction * desk.x);
+  const moving = looking && !desk.pause && desk.direction * desk.yaw > 0.18;
+  const cadence =
+    1 + 0.075 * Math.cos(desk.phase * 2) + 0.04 * Math.sin(desk.phase);
+  const targetSpeed = pace * cadence * Math.min(1, Math.sqrt(remaining / 15));
   desk.speed = moving
-    ? desk.speed + (targetSpeed - desk.speed) * (1 - Math.exp(-dt / 125))
+    ? desk.speed + (targetSpeed - desk.speed) * (1 - Math.exp(-dt / 145))
     : 0;
-  if (!moving && !desk.moving) return;
   desk.moving = moving;
   if (moving) {
     const delta = Math.min(dt * desk.speed, remaining);
     desk.x += desk.direction * delta;
-    desk.phase += (delta * Math.PI) / 18;
-    if (Math.abs(desk.x) >= desk.limit - 0.01) {
+    desk.phase += (delta * Math.PI) / stepLength;
+    if (remaining - delta < 0.02) {
       desk.direction *= -1;
-      desk.pause = requested ? 220 : state.speaking ? 950 : 1800;
+      desk.pause = requested ? 530 : talking ? 1250 : 1900;
+      desk.phase = (desk.direction > 0 ? 1.5 : 0.5) * Math.PI;
+      desk.weight = 0;
+      desk.speed = 0;
     }
   }
-  const weight = Math.min(1, desk.speed / 0.018);
-  const swing = moving ? Math.sin(desk.phase) * weight : 0;
-  const bob = -3 * swing * swing;
-  const stride = moving
-    ? (weight * desk.direction * 18 * Math.asin(Math.cos(desk.phase))) / Math.PI
+  const weightTarget = moving
+    ? Math.min(1, desk.speed / 0.032, remaining / 9)
     : 0;
+  desk.weight += (weightTarget - desk.weight) * (1 - Math.exp(-dt / 90));
+  if (reduced.matches) desk.weight = 0;
+  const weight = desk.weight;
+  const profile =
+    moving && !talking ? (desk.direction > 0 ? 'right' : 'left') : 'front';
+  if (holo.getAttribute('data-profile') !== profile)
+    holo.setAttribute('data-profile', profile);
+  const swing = Math.sin(desk.phase);
+  const bob = weight * (1.6 - 7 * swing * swing);
+  const turn = desk.yaw;
+  const css = holo.style;
+  css.setProperty('--yaw', 37 * turn + 'deg');
+  css.setProperty('--rim', -14 * turn + 'px');
+  css.setProperty('--look', 9 * turn + 'px');
+  css.setProperty('--gaze', 4.5 * desk.gaze + 'px');
+  css.setProperty('--lean', turn * 5 + weight * 2 * swing + 'px');
+  // Each foot travels backwards at ground speed during stance. Its return
+  // follows a smooth arc from toe-off through knee lift to heel strike.
+  for (const side of [-1, 1]) {
+    const foot = side < 0 ? 'left' : 'right';
+    const cycle = (desk.phase / Math.PI + (side > 0 ? 1 : 0)) % 2;
+    const passing = cycle > 1;
+    const u = passing ? cycle - 1 : cycle;
+    const arc = passing ? Math.sin(Math.PI * u) : 0;
+    const forward = passing ? u * u * (3 - 2 * u) - 0.5 : 0.5 - u;
+    const roll = passing
+      ? 0.46 * Math.cos(Math.PI * u)
+      : 0.46 * (Math.pow(u, 6) - Math.pow(1 - u, 6));
+    const dir = desk.direction;
+    const hip = 124 + side * (16 - 11 * weight);
+    const ankle =
+      124 + side * 16 * (1 - weight) + dir * weight * stepLength * forward;
+    const lift = weight * (17 * arc + 4 * Math.abs(roll));
+    const y = 220 - bob - lift;
+    const bend = weight * dir * (arc * 19 - 6);
+    const knee = (hip + ankle) / 2 + bend;
+    $(foot + 'Shin').setAttribute(
+      'd',
+      'M' +
+        hip +
+        ' 173 Q' +
+        knee +
+        ' ' +
+        (199 - lift * 0.6) +
+        ' ' +
+        ankle +
+        ' ' +
+        y,
+    );
+    css.setProperty('--' + foot + '-x', ankle - 124 - side * 16 + 'px');
+    css.setProperty('--' + foot + '-y', -bob - lift + 'px');
+    css.setProperty('--' + foot + '-roll', weight * dir * roll + 'rad');
+    css.setProperty('--' + foot + '-toe', side * turn < -0.15 ? '-1' : '1');
+  }
   const style = $('experience').style;
   style.setProperty('--travel', desk.x * desk.scale + 'px');
   style.setProperty('--speech-shift', desk.x * desk.scale * 0.45 + 'px');
   holo.style.setProperty('--bob', bob + 'px');
-  holo.style.setProperty('--stride', stride + 'px');
-  holo.style.setProperty('--left-lift', -bob - 12 * Math.max(0, -swing) + 'px');
-  holo.style.setProperty('--right-lift', -bob - 12 * Math.max(0, swing) + 'px');
 }
 
 /* Curved rubber-hose rig: two cubic paths, with wrist and hand attached to the tangent.
@@ -194,6 +290,7 @@ function stepOnDesk(dt) {
       a = desk.moving ? 'walk' : state.animation,
       e = state.expression;
     const phase = right ? 0 : Math.PI;
+    if (desk.attention > 0 || state.busy) return poses.listen.slice();
     if (a === 'clasp')
       return right
         ? [82, 141, 45, 154, 21, 150, 0]
@@ -224,15 +321,31 @@ function stepOnDesk(dt) {
       return [94, 105 + z * 10, 114, 111 + z * 28, 119, 98 + z * 30, z * 9];
     }
     if (a === 'walk') {
-      const z = desk.direction * Math.cos(desk.phase + phase);
+      // The forward glove rises while the trailing arm sweeps backwards.
+      const z = Math.cos(desk.phase + 0.35) * desk.direction;
+      const lead = (right ? 1 : -1) * desk.direction;
+      const reach = Math.max(0, z);
+      const across = Math.max(0, -z) * desk.weight;
+      if (lead < 0 && across > 0 && !state.speaking && !state.writing) {
+        return [
+          94,
+          121 + across * 33,
+          106 - across * 46,
+          151 + across * 38,
+          92 - across * 83,
+          162 - across * 14,
+          16 * across,
+        ];
+      }
+      const w = desk.weight;
       return [
-        83,
-        113,
-        100 + z * 12,
-        140 - z * 14,
-        105 + z * 12,
-        156 - z * 17,
-        z * 9,
+        94,
+        121 - w * reach * 18,
+        106 + w * z * 16,
+        151 - w * reach * (32 - lead * 16),
+        92 + w * z * 36,
+        162 - w * reach * (57 + lead * 15),
+        -lead * reach * 12,
       ];
     }
     if (e === 'angry' || e === 'sinister')
@@ -240,6 +353,7 @@ function stepOnDesk(dt) {
     if (e === 'sad' || e === 'concerned') return [83, 128, 91, 150, 94, 163, 1];
     if (e === 'surprised') return [96, 105, 114, 114, 122, 98, 8];
     if (e === 'confused') return [95, 113, 103, 128, 118, 112, 8];
+    if (state.speaking || state.writing) return [90, 124, 105, 152, 95, 155, 0];
     const z = Math.sin(t * 2 + phase);
     return right
       ? [99, 125, 115, 124, 120 + z * 1.5, 89 + z * 2, z * 3]
@@ -256,19 +370,32 @@ function stepOnDesk(dt) {
       const conversational =
         state.animation === 'float' || state.animation === 'walk';
       const emphasis =
-        conversational && l.id === (desk.hand > 0 ? 'r' : 'l') ? desk.beat : 0;
+        conversational &&
+        !desk.attention &&
+        (['question', 'celebrate'].includes(desk.cue) ||
+          l.id === (desk.hand > 0 ? 'r' : 'l'))
+          ? desk.beat
+          : 0;
       const dest = target(l.id, t),
         f = prefersStill.matches ? 1 : 1 - Math.exp(-dt / 85);
       if (emphasis) {
-        const gesture = [92, 120, 120, 138, 119, 113, 16];
+        const gesture = poses[desk.cue];
         dest.forEach((v, i) => {
           dest[i] += (gesture[i] - v) * emphasis;
         });
       }
       l.pose = l.pose.map((v, i) => v + (dest[i] - v) * f);
       const [x1, y1, x2, y2, x, y, roll] = l.pose;
+      // Start inside the projected rim, including the narrower side view.
+      const near = (l.id === 'l') === (desk.direction > 0);
+      const shoulder = 73 - (near ? 13 : 29) * Math.abs(desk.yaw);
       const d =
-        'M79 108 C' + [x1, y1, x2, y2, x, y].map((v) => v.toFixed(2)).join(' ');
+        'M' +
+        shoulder.toFixed(2) +
+        ' 108 C' +
+        [x1 - 10 * Math.abs(desk.yaw), y1, x2, y2, x, y]
+          .map((v) => v.toFixed(2))
+          .join(' ');
       l.paths.forEach((p) => p.setAttribute('d', d));
       const angle = (Math.atan2(y - y2, x - x2) * 180) / Math.PI - 90;
       l.hand.setAttribute(
@@ -276,18 +403,22 @@ function stepOnDesk(dt) {
         `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle.toFixed(2)}) scale(.91)`,
       );
       const open =
-        emphasis > 0.25 ||
+        (emphasis > 0.25 && desk.cue !== 'heart') ||
         ['dance', 'hands'].includes(state.animation) ||
         state.expression === 'surprised' ||
         (l.id === 'r' && state.animation === 'wave') ||
         state.expression === 'confused' ||
         (l.id === 'r' &&
           !desk.moving &&
+          !desk.attention &&
+          !state.busy &&
+          !state.speaking &&
+          !state.writing &&
           state.animation === 'float' &&
           !['angry', 'sinister', 'bored', 'sad', 'concerned'].includes(
             state.expression,
           ));
-      const handPose = open ? 'open' : 'rest';
+      const handPose = open ? 'open' : desk.moving ? 'fist' : 'rest';
       if (l.palm.getAttribute('data-pose') !== handPose)
         l.palm.setAttribute('data-pose', handPose);
       l.palm.setAttribute(
@@ -353,7 +484,7 @@ blinkLoop();
 document.addEventListener(
   'pointermove',
   (e) => {
-    if (reduced.matches) return;
+    if (reduced.matches || Math.abs(desk.yaw) > 0.25) return;
     const r = $('mixxAnchor').getBoundingClientRect(),
       dx = e.clientX - (r.left + r.width / 2),
       dy = e.clientY - (r.top + r.height * 0.34);

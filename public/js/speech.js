@@ -15,6 +15,7 @@ function stopVoice() {
 }
 function cancelVoice() {
   speechToken++;
+  state.writing = false;
   clearInterval(writingTimer);
   bubble.classList.remove('typing');
   if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -29,6 +30,7 @@ function showDialog(text) {
 }
 function finishWriting(text, token) {
   if (token !== speechToken) return;
+  state.writing = false;
   clearInterval(writingTimer);
   writtenCount = text.length;
   bubble.textContent = text;
@@ -37,6 +39,12 @@ function finishWriting(text, token) {
 function revealTo(text, count, token) {
   if (token !== speechToken) return;
   const next = Math.min(text.length, Math.max(writtenCount, count));
+  if (state.writing) {
+    for (let i = writtenCount; i < next; i++) {
+      if (!i || /\s/.test(text[i - 1]))
+        accentWord(/^\S+/.exec(text.slice(i))?.[0] || '');
+    }
+  }
   // Avoid ending a partial string on a high surrogate (emoji).
   writtenCount =
     next < text.length && /[\uD800-\uDBFF]/.test(text[next - 1] || '')
@@ -47,6 +55,7 @@ function revealTo(text, count, token) {
 }
 function startWriting(text, token, spoken) {
   bubble.parentElement.classList?.toggle('extended', text.length > 24);
+  state.writing = !spoken;
   clearInterval(writingTimer);
   writtenCount = 0;
   bubble.classList.remove('waiting');
