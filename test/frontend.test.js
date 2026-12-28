@@ -9,6 +9,7 @@ async function browserHarness({
   providerError = false,
   reducedMotion = false,
   voices = [],
+  width = 930,
 } = {}) {
   const nodes = new Map(),
     intervals = new Map(),
@@ -39,7 +40,7 @@ async function browserHarness({
         value: '',
         textContent: '',
         clientHeight: 600,
-        clientWidth: 930,
+        clientWidth: width,
         parentElement: { scrollTop: 0, scrollHeight: 60, clientHeight: 100 },
         setAttribute: (k, v) => (attrs[k] = v),
         getAttribute: (k) => attrs[k],
@@ -337,4 +338,50 @@ test('walking crosses the legs, lifts each boot and closes the gloves', async ()
   assert.ok(samples.some(([, , left, right]) => left < right - 12));
   assert.ok(samples.some(([, , left, right]) => right < left - 12));
   assert.equal(h.element('lPalm').attrs['data-pose'], 'fist');
+});
+
+test('a supporting foot stays on its mark and typing settles both boots', async () => {
+  const h = await browserHarness();
+  const body = h.element('mixxHolo').style;
+  const x = () => parseFloat(h.element('experience').style['--travel']);
+  const scale = parseFloat(h.element('mixxAnchor').style['--character-scale']);
+  h.advance(45);
+  const start = x();
+  const support = () => x() / scale + parseFloat(body['--right-x']);
+  const mark = support();
+  for (let i = 0; i < 10; i++) {
+    h.advance(1);
+    assert.ok(Math.abs(support() - mark) < 0.01);
+  }
+  assert.ok(x() > start);
+  const height = parseFloat(body['--left-y']);
+  h.element('chatInput').events.input();
+  h.advance(1);
+  assert.ok(Math.abs(parseFloat(body['--left-y']) - height) < 5);
+  h.advance(45);
+  for (const side of ['left', 'right'])
+    assert.ok(Math.abs(parseFloat(body['--' + side + '-x'])) < 0.01);
+});
+
+test('pacing reverses without jumping at desktop and phone widths', async () => {
+  for (const width of [350, 930, 1440]) {
+    const h = await browserHarness({ width });
+    const scene = h.element('experience').style;
+    const scale = parseFloat(
+      h.element('mixxAnchor').style['--character-scale'],
+    );
+    let last = 0,
+      min = 0,
+      max = 0;
+    for (let i = 0; i < 860; i++) {
+      h.advance(1);
+      const x = parseFloat(scene['--travel']);
+      assert.ok(Math.abs(x) <= width * 0.19 + 0.01);
+      assert.ok(Math.abs(x - last) < 5 * scale, 'no sudden horizontal jumps');
+      min = Math.min(min, x);
+      max = Math.max(max, x);
+      last = x;
+    }
+    assert.ok(min < -25 && max > 25);
+  }
 });

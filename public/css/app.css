@@ -1396,11 +1396,11 @@ button:focus-visible {
     transparent 71%
   );
 }
-.mixx-holo:is(.anim-float, .anim-walk) :is(.mixx-body-wrap, .leg) {
+.mixx-holo:not(.anim-dance) :is(.mixx-body-wrap, .leg) {
   animation: none;
   transition: none;
 }
-.mixx-holo:is(.anim-float, .anim-walk) .mixx-body-wrap {
+.mixx-holo:not(.anim-dance) .mixx-body-wrap {
   transform: translateY(var(--bob, 0px));
 }
 /* Keep the shoes and curved legs in the same 248 x 258 local space. */
@@ -1414,7 +1414,7 @@ button:focus-visible {
 .glove-pose[data-pose='fist'] :is(.palm-rest, .palm-open) {
   display: none;
 }
-.mixx-holo:is(.anim-float, .anim-walk) .walking-legs {
+.mixx-holo:not(.anim-dance) .walking-legs {
   display: block;
   z-index: 2;
   fill: none;
@@ -1437,17 +1437,18 @@ button:focus-visible {
   --ankle: var(--right-roll, 0rad);
   --toe: var(--right-toe, 1);
 }
-.mixx-holo:is(.anim-float, .anim-walk) .leg {
+.mixx-holo:not(.anim-dance) .leg {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
   translate: var(--foot-x) var(--foot-y);
 }
-.mixx-holo:is(.anim-float, .anim-walk) .boot {
+.mixx-holo:not(.anim-dance) .boot {
   rotate: var(--ankle);
   scale: var(--toe) 1;
+  transition: scale 140ms ease-in-out;
 }
-.mixx-holo:is(.anim-float, .anim-walk) .clock-body {
+.mixx-holo:not(.anim-dance) .clock-body {
   transform: translateX(-50%) perspective(560px) rotateY(var(--yaw, 0deg));
   filter: drop-shadow(var(--rim, 0px) 1px 0 #983f18);
 }

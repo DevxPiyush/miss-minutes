@@ -102,7 +102,11 @@ const desk = {
   pause: 700,
   phase: 1.5 * Math.PI,
   moving: false,
-  speed: 0,
+  feet: { left: -16, right: 16 },
+  step: null,
+  nextFoot: -1,
+  breath: 0,
+  shift: 0,
   beat: 0,
   hand: 1,
   sinceBeat: 1000,
@@ -159,6 +163,89 @@ function updateExpressionMotion(dt) {
   holo.style.setProperty('--tilt', sway + desk.beat * desk.hand * 3 + 'deg');
   holo.style.setProperty('--nod', desk.beat * 3 + 'px');
 }
+const smooth = (u) => u * u * (3 - 2 * u);
+const footName = (side) => (side < 0 ? 'left' : 'right');
+
+function standAt(x) {
+  desk.x = x;
+  desk.feet.left = x - 16;
+  desk.feet.right = x + 16;
+  desk.step = null;
+  desk.weight = 0;
+  desk.nextFoot = -desk.direction;
+}
+
+// Plan contacts in tabletop coordinates. Only the airborne shoe changes x.
+function startStep(pace) {
+  const side = desk.nextFoot;
+  const dir = desk.direction;
+  const from = desk.feet[footName(side)];
+  const support = desk.feet[footName(-side)];
+  const edge = desk.limit * dir;
+  const landing = edge + side * 16;
+  const distance = (landing - support) * dir;
+  const first = desk.weight < 0.01;
+  const stride = stepLength * (side < 0 ? 1 : 0.96);
+  const closing = Math.abs(support - (edge - side * 16)) < 0.01;
+  // Split the last stretch to avoid a tiny backwards step near the edge.
+  const nextDistance = distance - 32 * side * dir;
+  const strideHere =
+    nextDistance > 0 && nextDistance < 2 * stride ? nextDistance / 2 : stride;
+  const to =
+    closing || distance < stride + 12 ? landing : support + dir * strideHere;
+  const end = closing ? edge : (support + to) / 2;
+  const duration =
+    Math.max(260, Math.min(620, stride / pace)) *
+    (closing ? 0.74 : first ? 0.88 : 1);
+  desk.step = {
+    side,
+    from,
+    to,
+    start: desk.x,
+    end,
+    first,
+    closing,
+    elapsed: 0,
+    duration,
+  };
+}
+
+function advanceStep(dt, requested, talking) {
+  const step = desk.step;
+  step.elapsed += dt * (step.brake ? 1.45 : 1);
+  const u = Math.min(1, step.elapsed / step.duration);
+  const swing = smooth(Math.max(0, Math.min(1, (u - 0.08) / 0.84)));
+  const progress = step.closing ? 1 - (1 - u) ** 2 : step.first ? u * u : u;
+  if (step.brake) {
+    const { u0, x, foot, stopX } = step.brake;
+    const t = (u - u0) / (1 - u0);
+    desk.x = x + (stopX - x) * (1 - (1 - t) ** 2);
+    desk.feet[footName(step.side)] =
+      foot + (stopX + step.side * 16 - foot) * smooth(t);
+  } else {
+    desk.x = step.start + (step.end - step.start) * progress;
+    desk.feet[footName(step.side)] = step.from + (step.to - step.from) * swing;
+  }
+  desk.weight = step.first ? smooth(u) : step.closing ? 1 - smooth(u) : 1;
+  desk.phase = (step.side < 0 ? 1 : 0) * Math.PI + u * Math.PI;
+  if (u === 1) {
+    desk.nextFoot *= -1;
+    desk.step = null;
+    if (step.closing) {
+      if (!step.stopping) desk.direction *= -1;
+      standAt(desk.x);
+      desk.pause = step.stopping
+        ? 320
+        : requested
+          ? 560
+          : talking
+            ? 1180
+            : 1650;
+    }
+  }
+  return u;
+}
+
 function stepOnDesk(dt) {
   const requested = state.animation === 'walk';
   desk.attention = Math.max(0, desk.attention - dt);
@@ -173,70 +260,99 @@ function stepOnDesk(dt) {
   // Eyes turn first. Begin moving only after the body has started to pivot.
   const looking = enabled && desk.pause < 390 && desk.limit > 0;
   const heading = looking ? desk.direction : 0;
-  const focus = talking && !requested ? 0.38 : 1;
+  if (listening || Math.abs(desk.yaw) > 0.25) {
+    for (const id of ['pupilLeft', 'pupilRight']) {
+      const pupil = $(id);
+      if (pupil.style.transform) pupil.style.transform = '';
+    }
+  }
+  // Briefly restore eye contact when a phrase is emphasized.
+  const focus = talking && !requested ? 0.4 - desk.beat * 0.19 : 1;
   desk.gaze += (heading * focus - desk.gaze) * (1 - Math.exp(-dt / 68));
   desk.yaw += (desk.gaze - desk.yaw) * (1 - Math.exp(-dt / 170));
   if (reduced.matches) desk.yaw = desk.gaze = 0;
   const pace = requested ? 0.133 : gentle ? 0.066 : talking ? 0.078 : 0.107;
-  const remaining = Math.max(0, desk.limit - desk.direction * desk.x);
-  const moving = looking && !desk.pause && desk.direction * desk.yaw > 0.18;
-  const cadence =
-    1 + 0.075 * Math.cos(desk.phase * 2) + 0.04 * Math.sin(desk.phase);
-  const targetSpeed = pace * cadence * Math.min(1, Math.sqrt(remaining / 15));
-  desk.speed = moving
-    ? desk.speed + (targetSpeed - desk.speed) * (1 - Math.exp(-dt / 145))
-    : 0;
-  desk.moving = moving;
-  if (moving) {
-    const delta = Math.min(dt * desk.speed, remaining);
-    desk.x += desk.direction * delta;
-    desk.phase += (delta * Math.PI) / stepLength;
-    if (remaining - delta < 0.02) {
-      desk.direction *= -1;
-      desk.pause = requested ? 530 : talking ? 1250 : 1900;
-      desk.phase = (desk.direction > 0 ? 1.5 : 0.5) * Math.PI;
-      desk.weight = 0;
-      desk.speed = 0;
+  const ready = looking && !desk.pause && desk.direction * desk.yaw > 0.18;
+  if (reduced.matches) standAt(desk.x);
+  if (!desk.step && (ready || desk.weight > 0)) startStep(pace);
+  // When interrupted, finish the current footfall before settling into a stance.
+  let u = 0;
+  if (desk.step) {
+    const step = desk.step;
+    if (!enabled && !step.brake && !step.closing) {
+      // Preserve swing height and phase, then bring the trailing foot in.
+      const u0 = step.elapsed / step.duration;
+      const stopX = desk.x + (step.end - desk.x) * 0.55;
+      step.brake = {
+        u0,
+        x: desk.x,
+        foot: desk.feet[footName(step.side)],
+        stopX,
+      };
+    }
+    u = advanceStep(dt, requested, talking);
+    if (u === 1 && step.brake) {
+      const side = desk.nextFoot;
+      desk.step = {
+        side,
+        from: desk.feet[footName(side)],
+        to: desk.x + side * 16,
+        start: desk.x,
+        end: desk.x,
+        elapsed: 0,
+        duration: 225,
+        closing: true,
+        stopping: true,
+      };
     }
   }
-  const weightTarget = moving
-    ? Math.min(1, desk.speed / 0.032, remaining / 9)
-    : 0;
-  desk.weight += (weightTarget - desk.weight) * (1 - Math.exp(-dt / 90));
-  if (reduced.matches) desk.weight = 0;
+  desk.moving = !!desk.step || desk.weight > 0;
+  desk.breath += dt * 0.001;
+  const anticipation =
+    looking && desk.pause > 0 ? Math.sin((Math.PI * desk.pause) / 390) : 0;
+  const shiftTarget = desk.moving
+    ? -desk.nextFoot * Math.sin(Math.PI * u)
+    : -desk.direction * anticipation;
+  desk.shift += (shiftTarget - desk.shift) * (1 - Math.exp(-dt / 100));
+  if (reduced.matches) desk.shift = 0;
   const weight = desk.weight;
   const profile =
-    moving && !talking ? (desk.direction > 0 ? 'right' : 'left') : 'front';
+    desk.moving && !talking ? (desk.direction > 0 ? 'right' : 'left') : 'front';
   if (holo.getAttribute('data-profile') !== profile)
     holo.setAttribute('data-profile', profile);
-  const swing = Math.sin(desk.phase);
-  const bob = weight * (1.6 - 7 * swing * swing);
+  const breath = reduced.matches ? 0 : Math.sin(desk.breath * 1.8) * 1.2;
+  const bob =
+    weight *
+      (1.6 -
+        5.4 * Math.sin(Math.PI * u) ** 2 +
+        1.5 * Math.sin(2 * Math.PI * u)) +
+    (1 - weight) * breath;
   const turn = desk.yaw;
   const css = holo.style;
   css.setProperty('--yaw', 37 * turn + 'deg');
   css.setProperty('--rim', -14 * turn + 'px');
   css.setProperty('--look', 9 * turn + 'px');
   css.setProperty('--gaze', 4.5 * desk.gaze + 'px');
-  css.setProperty('--lean', turn * 5 + weight * 2 * swing + 'px');
-  // Each foot travels backwards at ground speed during stance. Its return
-  // follows a smooth arc from toe-off through knee lift to heel strike.
+  css.setProperty('--lean', turn * 4 + desk.shift * 3 + 'px');
   for (const side of [-1, 1]) {
-    const foot = side < 0 ? 'left' : 'right';
-    const cycle = (desk.phase / Math.PI + (side > 0 ? 1 : 0)) % 2;
-    const passing = cycle > 1;
-    const u = passing ? cycle - 1 : cycle;
-    const arc = passing ? Math.sin(Math.PI * u) : 0;
-    const forward = passing ? u * u * (3 - 2 * u) - 0.5 : 0.5 - u;
-    const roll = passing
-      ? 0.46 * Math.cos(Math.PI * u)
-      : 0.46 * (Math.pow(u, 6) - Math.pow(1 - u, 6));
+    const foot = footName(side);
+    const airborne = desk.step?.side === side;
+    const arc = airborne ? Math.sin(Math.PI * u) ** 2 : 0;
     const dir = desk.direction;
-    const hip = 124 + side * (16 - 11 * weight);
-    const ankle =
-      124 + side * 16 * (1 - weight) + dir * weight * stepLength * forward;
-    const lift = weight * (17 * arc + 4 * Math.abs(roll));
+    const hip = 124 + desk.shift * 2 + side * (16 - 11 * weight);
+    const ankle = 124 + desk.feet[foot] - desk.x;
+    const reach = ((ankle - 124) * dir) / 26;
+    const roll =
+      -0.23 * Math.max(-1, Math.min(1, reach)) ** 5 +
+      (airborne ? 0.32 * Math.sin(2 * Math.PI * u) : 0);
+    const clearance = desk.step
+      ? Math.min(1, Math.abs(desk.step.to - desk.step.from) / 50)
+      : 0;
+    const lift =
+      clearance * arc * (17 + 3 * Math.cos(Math.PI * u)) +
+      5 * Math.abs(roll) * weight;
     const y = 220 - bob - lift;
-    const bend = weight * dir * (arc * 19 - 6);
+    const bend = dir * (arc * clearance * 21 - 5 * weight);
     const knee = (hip + ankle) / 2 + bend;
     $(foot + 'Shin').setAttribute(
       'd',
@@ -287,7 +403,7 @@ function stepOnDesk(dt) {
   }));
   function target(side, t) {
     const right = side === 'r',
-      a = desk.moving ? 'walk' : state.animation,
+      a = desk.moving && state.animation === 'float' ? 'walk' : state.animation,
       e = state.expression;
     const phase = right ? 0 : Math.PI;
     if (desk.attention > 0 || state.busy) return poses.listen.slice();
@@ -322,7 +438,7 @@ function stepOnDesk(dt) {
     }
     if (a === 'walk') {
       // The forward glove rises while the trailing arm sweeps backwards.
-      const z = Math.cos(desk.phase + 0.35) * desk.direction;
+      const z = Math.cos(desk.phase + 0.23) * desk.direction;
       const lead = (right ? 1 : -1) * desk.direction;
       const reach = Math.max(0, z);
       const across = Math.max(0, -z) * desk.weight;
@@ -343,8 +459,8 @@ function stepOnDesk(dt) {
         121 - w * reach * 18,
         106 + w * z * 16,
         151 - w * reach * (32 - lead * 16),
-        92 + w * z * 36,
-        162 - w * reach * (57 + lead * 15),
+        92 + w * z * 30,
+        162 - w * reach * (48 + lead * 14),
         -lead * reach * 12,
       ];
     }
@@ -354,10 +470,10 @@ function stepOnDesk(dt) {
     if (e === 'surprised') return [96, 105, 114, 114, 122, 98, 8];
     if (e === 'confused') return [95, 113, 103, 128, 118, 112, 8];
     if (state.speaking || state.writing) return [90, 124, 105, 152, 95, 155, 0];
-    const z = Math.sin(t * 2 + phase);
+    const z = Math.sin(t * 1.8 + phase);
     return right
-      ? [99, 125, 115, 124, 120 + z * 1.5, 89 + z * 2, z * 3]
-      : [103, 120, 113, 162, 85 + z, 155 + z * 2, z * 3];
+      ? [94, 125, 111, 150, 91 + z * 2, 158 + z * 2, z * 3]
+      : [96, 120, 105, 151, 86 + z, 159 + z * 2, z * 3];
   }
   let last = performance.now();
   function draw(now) {
@@ -387,7 +503,7 @@ function stepOnDesk(dt) {
       l.pose = l.pose.map((v, i) => v + (dest[i] - v) * f);
       const [x1, y1, x2, y2, x, y, roll] = l.pose;
       // Start inside the projected rim, including the narrower side view.
-      const near = (l.id === 'l') === (desk.direction > 0);
+      const near = (l.id === 'l') === desk.direction > 0;
       const shoulder = 73 - (near ? 13 : 29) * Math.abs(desk.yaw);
       const d =
         'M' +
@@ -407,18 +523,12 @@ function stepOnDesk(dt) {
         ['dance', 'hands'].includes(state.animation) ||
         state.expression === 'surprised' ||
         (l.id === 'r' && state.animation === 'wave') ||
-        state.expression === 'confused' ||
-        (l.id === 'r' &&
-          !desk.moving &&
-          !desk.attention &&
-          !state.busy &&
-          !state.speaking &&
-          !state.writing &&
-          state.animation === 'float' &&
-          !['angry', 'sinister', 'bored', 'sad', 'concerned'].includes(
-            state.expression,
-          ));
-      const handPose = open ? 'open' : desk.moving ? 'fist' : 'rest';
+        state.expression === 'confused';
+      const handPose = open
+        ? 'open'
+        : desk.moving && conversational && !desk.attention && !state.busy
+          ? 'fist'
+          : 'rest';
       if (l.palm.getAttribute('data-pose') !== handPose)
         l.palm.setAttribute('data-pose', handPose);
       l.palm.setAttribute(
@@ -438,7 +548,8 @@ function scaleCharacter() {
   let scale = Math.max(0.48, Math.min(2.8, (h - 42) / 270, (w - 16) / 362));
   desk.scale = scale;
   desk.limit = Math.max(0, Math.min((w * 0.19) / scale, w / (2 * scale) - 144));
-  desk.x = Math.max(-desk.limit, Math.min(desk.limit, desk.x));
+  if (Math.abs(desk.x) > desk.limit || Math.abs(desk.step?.end) > desk.limit)
+    standAt(Math.sign(desk.x) * desk.limit);
   const scene = $('experience').style;
   scene.setProperty('--travel', desk.x * scale + 'px');
   scene.setProperty('--scene-height', Math.max(630, h + 380) + 'px');
