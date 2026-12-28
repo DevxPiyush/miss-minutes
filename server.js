@@ -27,11 +27,15 @@ export function createApp({
       const url = new URL(req.url || '/', 'http://localhost');
       // Keep the previous /css and /js URLs working for cached pages.
       const path = url.pathname.replace(/^\/public\/(?=css\/|js\/)/, '/');
+      if (req.method === 'GET' && path === '/favicon.ico') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
       if (req.method === 'GET' && assets.has(path)) {
-        const file = path === '/' || path === '/index.html'
-          ? './index.html'
-          : './public' + path;
-        const asset = await readFile(new URL(file, import.meta.url));
+        const asset = path === '/' || path === '/index.html'
+          ? await readFile(new URL('./index.html', import.meta.url))
+          : await readFile(new URL('./public' + path, import.meta.url));
         res.writeHead(200, {
           'Content-Type': assets.get(path) + '; charset=utf-8',
           'Content-Length': asset.length,
@@ -95,22 +99,29 @@ export function createApp({
   });
 }
 
-if (
+const isMain =
   process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
   try {
     process.loadEnvFile(new URL('./.env', import.meta.url));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
+}
+
+// The hosting runtime owns the listener when this module is imported.
+const server = createApp();
+export default server;
+
+if (isMain) {
   const port = Number(process.env.PORT || 3000);
   const host = process.env.HOST || '127.0.0.1';
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     console.error('PORT must be an integer from 1 to 65535.');
     process.exit(1);
   }
-  const server = createApp();
   server.once('error', (error) => {
     if (error.code !== 'EADDRINUSE') throw error;
     console.error(

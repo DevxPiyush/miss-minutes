@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, normalizeModelReply } from '../server.js';
+import deploymentServer, { createApp, normalizeModelReply } from '../server.js';
 
 const modelAnswer = {
   reply: 'Congratulations on your MBA selection!',
@@ -14,8 +14,7 @@ const goodGroqResponse = (value) =>
     }),
     { status: 200 },
   );
-async function runServer(t, config) {
-  const server = createApp(config);
+async function runServer(t, config, server = createApp(config)) {
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', resolve);
@@ -157,4 +156,13 @@ test('upstream rate limit and malformed responses are handled safely', async (t)
   const auth = await post(base, { message: 'hi' });
   assert.equal(auth.status, 502);
   assert.doesNotMatch(await auth.text(), /invalid key secret/);
+});
+
+test('deployment export serves the frontend and API without binding on import', async (t) => {
+  assert.equal(deploymentServer.listening, false);
+  const base = await runServer(t, undefined, deploymentServer);
+  for (const path of ['/', '/js/app.js', '/api/health']) {
+    assert.equal((await fetch(base + path)).status, 200, path);
+  }
+  assert.equal((await fetch(base + '/favicon.ico')).status, 204);
 });
