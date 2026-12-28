@@ -1,0 +1,22 @@
+{
+  "name": "mixx-minutes-groq",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An animated holographic companion powered by Groq",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --experimental-vm-modules --test",
+    "build": "node scripts/build.js"
+  },
+  "files": [
+    "public",
+    "src",
+    "server.js",
+    "scripts",
+    "index.html"
+  ]
+}

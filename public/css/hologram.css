@@ -1,0 +1,1188 @@
+/* =====================================================================
+       MIXX MINUTES — PURE CSS HOLOGRAM CHARACTER (ZERO CLIPPING)
+       ===================================================================== */
+.mixx-anchor {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  transition: left 1.8s cubic-bezier(0.37, 0, 0.63, 1);
+  will-change: left;
+  overflow: visible;
+}
+
+.mixx-holo {
+  position: relative;
+  width: 280px;
+  height: 290px;
+  padding: 16px;
+  overflow: visible;
+  opacity: var(--holo-opacity);
+  filter: hue-rotate(var(--holo-hue)) drop-shadow(0 0 18px var(--holo-tint));
+  animation: holoFlicker 5.2s infinite;
+  transform-origin: center bottom;
+  user-select: none;
+}
+
+@keyframes holoFlicker {
+  0%,
+  19%,
+  21%,
+  63%,
+  65%,
+  94%,
+  100% {
+    opacity: var(--holo-opacity);
+  }
+  20% {
+    opacity: calc(var(--holo-opacity) * 0.78);
+  }
+  64% {
+    opacity: calc(var(--holo-opacity) * 0.84);
+  }
+  95% {
+    opacity: calc(var(--holo-opacity) * 0.72);
+  }
+}
+
+/* Triggered / periodic digital glitch */
+.mixx-holo.glitching {
+  animation: glitchJitter 0.42s steps(2, end) infinite;
+  filter: hue-rotate(var(--holo-hue))
+    drop-shadow(-4px 0 0 rgba(56, 232, 255, 0.85))
+    drop-shadow(4px 0 0 rgba(255, 60, 100, 0.85))
+    drop-shadow(0 0 22px var(--holo-tint));
+}
+
+@keyframes glitchJitter {
+  0% {
+    transform: translate(0, 0) skewX(0deg);
+  }
+  20% {
+    transform: translate(-5px, 1px) skewX(-5deg);
+  }
+  40% {
+    transform: translate(5px, -2px) skewX(4deg);
+  }
+  60% {
+    transform: translate(-3px, 2px) skewX(-3deg);
+  }
+  80% {
+    transform: translate(4px, 0) skewX(2deg);
+  }
+  100% {
+    transform: translate(0, 0) skewX(0deg);
+  }
+}
+
+.mixx-holo.low-holo {
+  filter: hue-rotate(var(--holo-hue))
+    drop-shadow(0 0 6px rgba(255, 140, 36, 0.4));
+}
+
+/* Character internal wrapper for body poses */
+.mixx-body-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: center bottom;
+  transition: transform 0.35s ease;
+}
+
+/* Vintage 1930s Tangerine Clock-Face Body with 3D Bevel Rim & CRT Texture */
+.clock-body {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(60, 18, 0, 0.08) 0px,
+      rgba(60, 18, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 38% 30%, #ff8a34 0%, #e85d12 56%, #c74305 100%);
+  border: 3.5px solid #2b1206;
+  box-shadow:
+    6px 5px 0 0 #b33c04,
+    7px 6px 0 2.5px #2b1206,
+    0 0 28px rgba(242, 109, 33, 0.72),
+    0 0 58px rgba(217, 79, 4, 0.36),
+    inset 0 0 18px rgba(100, 28, 0, 0.35),
+    inset 4px 5px 12px rgba(255, 210, 150, 0.42);
+  z-index: 6;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Full 12-Hour Clock Ticks (NO hands obstructing the face) */
+.tick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #2b1206;
+  border-radius: 99px;
+  transform-origin: center center;
+  pointer-events: none;
+  z-index: 2;
+}
+.tick-cardinal {
+  width: 5.5px;
+  height: 18px;
+  margin-left: -2.75px;
+  margin-top: -9px;
+}
+.tick-12 {
+  transform: rotate(0deg) translateY(-61px);
+}
+.tick-3 {
+  transform: rotate(90deg) translateY(-61px);
+}
+.tick-6 {
+  transform: rotate(180deg) translateY(-61px);
+}
+.tick-9 {
+  transform: rotate(270deg) translateY(-61px);
+}
+
+.tick-minor {
+  width: 2.5px;
+  height: 10px;
+  margin-left: -1.25px;
+  margin-top: -5px;
+  opacity: 0.92;
+}
+.tick-1 {
+  transform: rotate(30deg) translateY(-64px);
+}
+.tick-2 {
+  transform: rotate(60deg) translateY(-64px);
+}
+.tick-4 {
+  transform: rotate(120deg) translateY(-64px);
+}
+.tick-5 {
+  transform: rotate(150deg) translateY(-64px);
+}
+.tick-7 {
+  transform: rotate(210deg) translateY(-64px);
+}
+.tick-8 {
+  transform: rotate(240deg) translateY(-64px);
+}
+.tick-10 {
+  transform: rotate(300deg) translateY(-64px);
+}
+.tick-11 {
+  transform: rotate(330deg) translateY(-64px);
+}
+
+/* Small round dark-brown center nose dot */
+.nose-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #2b1206;
+  z-index: 7;
+}
+
+/* Face features container */
+.face {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+/* Vertical Oval Warm-Cream Eyes */
+.eye-row {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+}
+
+.eye-socket {
+  position: relative;
+  width: 31px;
+  height: 47px;
+}
+
+/* 4 distinct curved/fanned dark-brown eyelashes */
+.lashes {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 7;
+}
+.lash {
+  position: absolute;
+  bottom: 0;
+  width: 2.5px;
+  height: 10px;
+  background: #2b1206;
+  border-radius: 99px;
+  transform-origin: bottom center;
+}
+.lash-1 {
+  left: 4px;
+  transform: rotate(-36deg);
+  height: 8px;
+}
+.lash-2 {
+  left: 12px;
+  transform: rotate(-14deg);
+  height: 11px;
+}
+.lash-3 {
+  right: 12px;
+  transform: rotate(14deg);
+  height: 11px;
+}
+.lash-4 {
+  right: 4px;
+  transform: rotate(36deg);
+  height: 8px;
+}
+
+.eye {
+  position: relative;
+  width: 31px;
+  height: 47px;
+  background: #fff6e3;
+  border: 2.5px solid #2b1206;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: inset 0 -3px 5px rgba(217, 120, 40, 0.16);
+  transition:
+    height 0.12s ease,
+    transform 0.25s ease,
+    border-radius 0.25s ease;
+}
+
+/* Eyelid blink matching orange face */
+.eye::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0%;
+  background: #f26d21;
+  border-bottom: 2.5px solid #2b1206;
+  transition: height 0.08s ease;
+  z-index: 4;
+}
+.eye.blink::after {
+  height: 105%;
+}
+
+/* Tall dark-brown oval pupil with pure-CSS rotated cream pie-cut wedge */
+.pupil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 15px;
+  height: 25px;
+  margin-left: -7.5px;
+  margin-top: -12.5px;
+  background: #2b1206;
+  border-radius: 50%;
+  transition:
+    transform 0.08s linear,
+    width 0.2s ease,
+    height 0.2s ease;
+  z-index: 2;
+  overflow: hidden;
+}
+.pupil::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: -3px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 6px 10px 6px 0;
+  border-color: transparent #fff6e3 transparent transparent;
+  transform: rotate(-18deg);
+}
+
+/* Expressive Eyebrows */
+.brow {
+  position: absolute;
+  top: 21px;
+  width: 28px;
+  height: 4.5px;
+  background: #2b1206;
+  border-radius: 99px;
+  opacity: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.28s ease,
+    opacity 0.22s ease;
+  z-index: 8;
+}
+.brow-left {
+  left: 32px;
+  transform: rotate(-6deg);
+}
+.brow-right {
+  right: 32px;
+  transform: rotate(6deg);
+}
+
+/* Classic Cheerful Cartoon Crescent Smile */
+.mouth {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 18px;
+  border: 2.5px solid #2b1206;
+  border-radius: 4px 4px 28px 28px;
+  background: #fff6e3;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mouth::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e0725a;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.mouth.speaking {
+  background: #5c190a !important;
+  animation: talkMouth 0.2s ease-in-out infinite alternate !important;
+}
+.mouth.speaking::after {
+  opacity: 0.9 !important;
+}
+@keyframes talkMouth {
+  0% {
+    height: 8px;
+    width: 34px;
+    border-radius: 4px 4px 14px 14px;
+  }
+  50% {
+    height: 22px;
+    width: 42px;
+    border-radius: 6px 6px 26px 26px;
+  }
+  100% {
+    height: 14px;
+    width: 38px;
+    border-radius: 6px 6px 20px 20px;
+  }
+}
+
+/* =====================================================================
+       BODY & LIMB ANIMATIONS (FLOAT, WALK, WAVE, DANCE)
+       ===================================================================== */
+.anim-float .mixx-body-wrap {
+  animation: bodyFloat 3.2s ease-in-out infinite;
+}
+.anim-float .arm-rig-left {
+  animation: armSwayL 3.2s ease-in-out infinite;
+}
+.anim-float .arm-rig-right {
+  animation: armSwayR 3.2s ease-in-out infinite;
+}
+.anim-float .leg-left {
+  animation: legDangleL 3.2s ease-in-out infinite;
+}
+.anim-float .leg-right {
+  animation: legDangleR 3.2s ease-in-out infinite;
+}
+
+@keyframes bodyFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-13px);
+  }
+}
+@keyframes armSwayL {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+  50% {
+    transform: rotate(44deg);
+  }
+}
+@keyframes armSwayR {
+  0%,
+  100% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(-38deg);
+  }
+}
+@keyframes legDangleL {
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes legDangleR {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+/* WALK */
+.anim-walk .mixx-body-wrap {
+  animation: walkBob 0.52s ease-in-out infinite;
+}
+.anim-walk .leg-left {
+  animation: walkLegL 0.52s ease-in-out infinite;
+}
+.anim-walk .leg-right {
+  animation: walkLegR 0.52s ease-in-out infinite;
+}
+.anim-walk .arm-rig-left {
+  animation: walkArmL 0.52s ease-in-out infinite;
+}
+.anim-walk .arm-rig-right {
+  animation: walkArmR 0.52s ease-in-out infinite;
+}
+
+@keyframes walkBob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+@keyframes walkLegL {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes walkLegR {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+@keyframes walkArmL {
+  0%,
+  100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(52deg);
+  }
+}
+@keyframes walkArmR {
+  0%,
+  100% {
+    transform: rotate(-52deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+/* WAVE ("HEY Y'ALL!" big friendly open-hand wave) */
+.anim-wave .mixx-body-wrap {
+  animation: bodyFloat 2.8s ease-in-out infinite;
+}
+.anim-wave .arm-rig-right {
+  transform: rotate(-132deg);
+}
+.anim-wave .arm-rig-right .arm-forearm {
+  animation: waveForearm 0.36s ease-in-out infinite alternate;
+}
+.anim-wave .arm-rig-left {
+  transform: rotate(48deg);
+}
+.anim-wave .arm-rig-left .arm-forearm {
+  transform: rotate(-72deg);
+}
+
+@keyframes waveForearm {
+  0% {
+    transform: rotate(-24deg);
+  }
+  100% {
+    transform: rotate(22deg);
+  }
+}
+
+/* DANCE (bouncy heel-toe groove) */
+.anim-dance .mixx-body-wrap {
+  animation: danceBounce 0.48s ease-in-out infinite;
+}
+.anim-dance .arm-rig-left {
+  animation: danceArmL 0.48s ease-in-out infinite alternate;
+}
+.anim-dance .arm-rig-right {
+  animation: danceArmR 0.48s ease-in-out infinite alternate;
+}
+.anim-dance .leg-left {
+  animation: danceLegL 0.48s ease-in-out infinite alternate;
+}
+.anim-dance .leg-right {
+  animation: danceLegR 0.48s ease-in-out infinite alternate;
+}
+
+@keyframes danceBounce {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(6deg);
+  }
+}
+@keyframes danceArmL {
+  0% {
+    transform: rotate(120deg);
+  }
+  100% {
+    transform: rotate(50deg);
+  }
+}
+@keyframes danceArmR {
+  0% {
+    transform: rotate(-50deg);
+  }
+  100% {
+    transform: rotate(-120deg);
+  }
+}
+@keyframes danceLegL {
+  0% {
+    transform: rotate(18deg) translateY(0);
+  }
+  100% {
+    transform: rotate(-16deg) translateY(-6px);
+  }
+}
+@keyframes danceLegR {
+  0% {
+    transform: rotate(-16deg) translateY(-6px);
+  }
+  100% {
+    transform: rotate(18deg) translateY(0);
+  }
+}
+
+/* Expressive arm posture overrides for Angry & Confused */
+.expr-angry .arm-rig-left {
+  transform: rotate(52deg);
+}
+.expr-angry .arm-rig-left .arm-forearm {
+  transform: rotate(-84deg);
+}
+.expr-angry .arm-rig-right {
+  transform: rotate(-52deg);
+}
+.expr-angry .arm-rig-right .arm-forearm {
+  transform: rotate(84deg);
+}
+
+.expr-confused .arm-rig-left {
+  transform: rotate(102deg);
+}
+.expr-confused .arm-rig-left .arm-forearm {
+  transform: rotate(28deg);
+}
+.expr-confused .arm-rig-right {
+  transform: rotate(-102deg);
+}
+.expr-confused .arm-rig-right .arm-forearm {
+  transform: rotate(-28deg);
+}
+
+/* =====================================================================
+       EXPRESSIONS (7 DISTINCT MOODS)
+       ===================================================================== */
+.expr-happy .brow {
+  opacity: 0;
+}
+.expr-happy .mouth {
+  width: 44px;
+  height: 18px;
+  border-radius: 4px 4px 28px 28px;
+  background: #fff7e6;
+}
+
+.expr-curious .brow {
+  opacity: 0.9;
+}
+.expr-curious .brow-left {
+  top: 15px;
+  transform: rotate(-14deg);
+}
+.expr-curious .brow-right {
+  top: 24px;
+  transform: rotate(4deg);
+}
+.expr-curious .eye {
+  height: 48px;
+}
+.expr-curious .mouth {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #421608;
+}
+.expr-curious .mouth::after {
+  opacity: 0;
+}
+.expr-curious .clock-body {
+  transform: translateX(-50%) rotate(7deg);
+}
+
+.expr-angry {
+  --holo-hue: -14deg;
+  --holo-tint: #ff4757;
+}
+.expr-angry .brow {
+  opacity: 1;
+}
+.expr-angry .brow-left {
+  top: 27px;
+  transform: rotate(22deg);
+}
+.expr-angry .brow-right {
+  top: 27px;
+  transform: rotate(-22deg);
+}
+.expr-angry .eye {
+  height: 34px;
+  margin-top: 6px;
+  border-radius: 40% 40% 50% 50%;
+}
+.expr-angry .mouth {
+  width: 40px;
+  height: 12px;
+  border-radius: 18px 18px 4px 4px;
+  background: #421608;
+  top: 98px;
+}
+.expr-angry .mouth::after {
+  opacity: 0;
+}
+
+.expr-confused .brow {
+  opacity: 0.95;
+}
+.expr-confused .brow-left {
+  top: 27px;
+  transform: rotate(14deg);
+}
+.expr-confused .brow-right {
+  top: 16px;
+  transform: rotate(-16deg);
+}
+.expr-confused .mouth {
+  width: 32px;
+  height: 7px;
+  border-radius: 99px;
+  border: 2.5px solid #2b1206;
+  background: #2b1206;
+  top: 100px;
+  transform: translateX(-50%) rotate(-10deg);
+}
+.expr-confused .mouth::after {
+  opacity: 0;
+}
+.expr-confused .clock-body {
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+.expr-suspicious {
+  --holo-hue: 10deg;
+  --holo-tint: #ffd166;
+}
+.expr-suspicious .brow {
+  opacity: 1;
+}
+.expr-suspicious .brow-left {
+  top: 28px;
+  transform: rotate(4deg);
+}
+.expr-suspicious .brow-right {
+  top: 22px;
+  transform: rotate(-12deg);
+}
+.expr-suspicious .eye {
+  height: 24px;
+  margin-top: 11px;
+  border-radius: 14px;
+}
+.expr-suspicious .pupil {
+  width: 12px;
+  height: 16px;
+  margin-top: -8px;
+}
+.expr-suspicious .mouth {
+  width: 28px;
+  height: 5px;
+  border: none;
+  border-top: 3.5px solid #2b1206;
+  background: transparent;
+  border-radius: 50%;
+  top: 102px;
+  transform: translateX(-50%) rotate(8deg);
+}
+.expr-suspicious .mouth::after {
+  opacity: 0;
+}
+
+.expr-sinister {
+  --holo-hue: -24deg;
+  --holo-tint: #ff2e63;
+}
+.expr-sinister .brow {
+  opacity: 1;
+}
+.expr-sinister .brow-left {
+  top: 27px;
+  transform: rotate(25deg);
+}
+.expr-sinister .brow-right {
+  top: 27px;
+  transform: rotate(-25deg);
+}
+.expr-sinister .eye {
+  height: 32px;
+  margin-top: 7px;
+  background: #ffece6;
+}
+.expr-sinister .pupil {
+  width: 11px;
+  height: 15px;
+  margin-left: -5.5px;
+  margin-top: -7.5px;
+  background: #3b000d;
+}
+.expr-sinister .mouth {
+  width: 52px;
+  height: 17px;
+  border-radius: 4px 4px 36px 36px;
+  background: #fff7e6;
+}
+.expr-sinister .mouth::after {
+  opacity: 0;
+}
+
+.expr-bored {
+  --holo-hue: -4deg;
+}
+.expr-bored .brow {
+  opacity: 0.9;
+}
+.expr-bored .brow-left {
+  top: 29px;
+  transform: rotate(0deg);
+}
+.expr-bored .brow-right {
+  top: 29px;
+  transform: rotate(0deg);
+}
+.expr-bored .eye {
+  height: 26px;
+  margin-top: 10px;
+  border-radius: 12px 12px 24px 24px;
+}
+.expr-bored .mouth {
+  width: 28px;
+  height: 4.5px;
+  border: none;
+  border-top: 3.5px solid #2b1206;
+  background: transparent;
+  border-radius: 0;
+  top: 102px;
+}
+.expr-bored .mouth::after {
+  opacity: 0;
+}
+.expr-bored .clock-body {
+  transform: translateX(-50%) translateY(6px);
+}
+
+/* Console pill buttons */
+.console-btn {
+  background: rgba(255, 140, 36, 0.08);
+  border: 1px solid var(--border-dim);
+  color: #ffdcb0;
+  transition: all 0.18s ease;
+}
+.console-btn:hover {
+  background: rgba(255, 140, 36, 0.2);
+  border-color: var(--border-bright);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.console-btn.active {
+  background: rgba(255, 140, 36, 0.32);
+  border-color: #ffc266;
+  color: #fff6e6;
+  box-shadow: 0 0 12px rgba(255, 140, 36, 0.35);
+}
+
+/* Subtle pulse dot */
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+.pulse-dot {
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+/* Refined vector limbs; all transitions share the original motion and mood state. */
+:root {
+  --holo-opacity: 0.92;
+  --holo-hue: 0deg;
+  --holo-tint: #ff922f;
+  --border-dim: #70441d;
+  --border-bright: #ffae55;
+}
+.console-grid {
+  margin: 0;
+  color: #ffe6bc;
+  background: #100b07;
+  font-family: Inter, Arial, sans-serif;
+  background-image:
+    linear-gradient(#ffa14a09 1px, transparent 1px),
+    linear-gradient(90deg, #ffa14a09 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.font-mono-retro {
+  font-family: 'Space Mono', monospace;
+}
+.holo-stage {
+  position: relative;
+  min-height: 440px;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #49230e 0%,
+    #24140c 38%,
+    #120a06 78%
+  );
+}
+.holo-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 3px,
+    #fdb56b12 4px,
+    transparent 5px
+  );
+}
+.mixx-anchor {
+  bottom: 49px;
+  left: clamp(
+    min(153px, 50%),
+    var(--wander-x, 50%),
+    max(50%, calc(100% - 153px))
+  );
+}
+.mixx-holo {
+  box-sizing: border-box;
+  width: 280px;
+  height: 290px;
+  padding: 16px;
+}
+.mixx-body-wrap {
+  transform-origin: center bottom;
+}
+.clock-body {
+  box-sizing: border-box;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #a44e1812 0px,
+      #a44e1812 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      ellipse at 26% 20%,
+      #ffbc60 0%,
+      #ff9a3a 26%,
+      #f98124 57%,
+      #e56b16 90%
+    );
+  border: 2.6px solid #994817;
+  box-shadow:
+    0 0 1px 2px #ffca79,
+    3px 3px 0 3px #e4772c,
+    -2px -2px 0 3px #ffd187,
+    0 0 30px #ff922eae,
+    0 0 62px #ff73174a,
+    inset 0 0 13px #fff0ac8f,
+    inset -3px -2px 14px #a93a2159;
+}
+.clock-body::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid #ffe5a34d;
+  pointer-events: none;
+  box-shadow: inset 1px 1px 4px #ffd69735;
+}
+.tick,
+.nose-dot {
+  background: #783b23;
+}
+.eye {
+  border-color: #8b4828;
+  background: linear-gradient(145deg, #fff9da, #f5dfb5);
+}
+.pupil,
+.lash {
+  background: #713820;
+}
+.mouth {
+  border-color: #783b23;
+}
+.limb-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.limb-art-left {
+  z-index: 7;
+}
+.limb-art-right {
+  z-index: 7;
+}
+.arm-outer {
+  fill: none;
+  stroke: #a04c23;
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arm-inner {
+  fill: none;
+  stroke-width: 10.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arm-highlight {
+  fill: none;
+  stroke: #ffd184;
+  stroke-width: 1.6;
+  stroke-opacity: 0.42;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translate(-1.75px, -1px);
+}
+.hand-outline {
+  stroke: #aa7855;
+  stroke-width: 0.85;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.glove-crease {
+  fill: none;
+  stroke: #b28a6c;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.68;
+}
+.glove-highlight {
+  fill: none;
+  stroke: #fffdf2;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.62;
+}
+.glove-pose .palm-open,
+.glove-pose .palm-rest {
+  transition: opacity 0.11s ease-out;
+}
+.glove-pose[data-pose='open'] .palm-rest,
+.glove-pose[data-pose='rest'] .palm-open {
+  opacity: 0;
+  visibility: hidden;
+}
+.glove-pose[data-pose='open'] .palm-open,
+.glove-pose[data-pose='rest'] .palm-rest {
+  opacity: 1;
+  visibility: visible;
+}
+.leg {
+  position: absolute;
+  top: 175px;
+  width: 9px;
+  height: 61px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    #8a3b1d,
+    #b05a2d 23%,
+    #63331f 70%,
+    #a85122
+  );
+  border: 1px solid #b96531;
+  box-shadow: 0 0 7px #ff862755;
+  z-index: 3;
+  transform-origin: top center;
+}
+.leg-left {
+  left: 103px;
+}
+.leg-right {
+  right: 103px;
+}
+.boot {
+  position: absolute;
+  bottom: -19px;
+  width: 34px;
+  height: 23px;
+  transform-origin: 50% 15%;
+}
+.leg-left .boot {
+  left: -19px;
+}
+.leg-right .boot {
+  right: -19px;
+}
+.boot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+.projector-beam {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 255px;
+  height: 318px;
+  background: linear-gradient(0deg, #ff9b493c, transparent 79%);
+  clip-path: polygon(43% 100%, 57% 100%, 100% 0, 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+.projector-pad {
+  position: absolute;
+  bottom: 15px;
+  width: 170px;
+  height: 31px;
+  border-radius: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    #fff3a9 0%,
+    #ffb24c 16%,
+    #63300e 45%,
+    #26160a 60%,
+    #714118 77%,
+    #21100a 81%
+  );
+  border: 1px solid #d18a42;
+  box-shadow: 0 0 24px #ed8d3445;
+}
+.projector-ring {
+  position: absolute;
+  bottom: 12px;
+  width: 188px;
+  height: 37px;
+  border: 1px solid #d68a4390;
+  border-radius: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow:
+    0 0 14px #f29136a0,
+    inset 0 0 12px #f291363d;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .holo-stage {
+    min-height: 490px;
+  }
+  .mixx-anchor {
+    transform: translateX(-50%) scale(1.22);
+    transform-origin: center bottom;
+    left: clamp(175px, var(--wander-x, 50%), calc(100% - 175px));
+  }
+}
+@media (max-width: 480px) {
+  .holo-stage {
+    min-height: 390px;
+  }
+  .mixx-anchor {
+    bottom: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mixx-holo,
+  .mixx-body-wrap,
+  .leg {
+    animation: none !important;
+    transition: none !important;
+  }
+}

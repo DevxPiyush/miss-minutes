@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090706" />
+    <title>Mixx Minutes — Hologram</title>
+    <link rel="stylesheet" href="./public/css/hologram.css" />
+    <link rel="stylesheet" href="./public/css/app.css" />
+  </head>
+  <body>
+    <main id="experience">
+      <section class="dialogue" aria-label="Character dialogue">
+        <span
+          class="sr-only"
+          id="accessibleReply"
+          role="status"
+          aria-live="polite"
+        ></span>
+        <div class="reply-content">
+          <p id="speechBubble" aria-live="off">Hey y’all!</p>
+        </div>
+      </section>
+      <section
+        class="projection-space"
+        id="projectionSpace"
+        aria-label="Animated holographic companion"
+      >
+        <div class="glowfield"></div>
+        <div id="particles" aria-hidden="true"></div>
+        <div class="mixx-anchor" id="mixxAnchor">
+          <div class="mixx-holo expr-happy anim-float" id="mixxHolo">
+            <div class="mixx-body-wrap">
+              <svg
+                class="limb-art limb-art-left"
+                viewBox="0 0 248 258"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient
+                    id="lArmOrange"
+                    x1="0%"
+                    y1="7%"
+                    x2="82%"
+                    y2="100%"
+                  >
+                    <stop stop-color="#ffbd75" />
+                    <stop offset=".22" stop-color="#ffa751" />
+                    <stop offset=".59" stop-color="#ee8637" />
+                    <stop offset=".83" stop-color="#b65a25" />
+                    <stop offset="1" stop-color="#f5a35b" />
+                  </linearGradient>
+                  <filter
+                    id="lClothGrain"
+                    x="-4%"
+                    y="-4%"
+                    width="108%"
+                    height="108%"
+                  >
+                    <feTurbulence
+                      type="fractalNoise"
+                      baseFrequency=".9"
+                      numOctaves="3"
+                      seed="13"
+                      stitchTiles="stitch"
+                      result="noise"
+                    />
+                    <feColorMatrix
+                      in="noise"
+                      type="saturate"
+                      values="0"
+                      result="gray"
+                    />
+                    <feComponentTransfer in="gray" result="subtle">
+                      <feFuncA type="linear" slope=".075" />
+                    </feComponentTransfer>
+                    <feComposite
+                      in="subtle"
+                      in2="SourceAlpha"
+                      operator="in"
+                      result="cloth"
+                    />
+                    <feBlend in="SourceGraphic" in2="cloth" mode="multiply" />
+                  </filter>
+                  <pattern
+                    id="lFineWeave"
+                    width="1.2"
+                    height="1.2"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M0 .3H1.2M.3 0V1.2"
+                      stroke="#9f7957"
+                      stroke-width=".16"
+                      opacity=".26"
+                    />
+                    <path
+                      d="M0 .85H1.2"
+                      stroke="#fff8e7"
+                      stroke-width=".2"
+                      opacity=".5"
+                    />
+                  </pattern>
+                  <radialGradient
+                    id="lGloveCream"
+                    cx="29%"
+                    cy="22%"
+                    fx="26%"
+                    fy="19%"
+                    r="91%"
+                  >
+                    <stop stop-color="#fffef8" />
+                    <stop offset=".31" stop-color="#fff8e8" />
+                    <stop offset=".58" stop-color="#f2e7d4" />
+                    <stop offset=".85" stop-color="#e0d1b9" />
+                    <stop offset="1" stop-color="#c7b59d" />
+                  </radialGradient>
+                </defs>
+                <g transform="translate(124 0) scale(-1 1)">
+                  <path
+                    class="arm-outer"
+                    id="lArmOuter"
+                    d="M79 108 C102 123 114 160 85 155"
+                  />
+                  <path
+                    class="arm-inner"
+                    id="lArmInner"
+                    stroke="url(#lArmOrange)"
+                    d="M79 108 C102 123 114 160 85 155"
+                  />
+                  <path
+                    class="arm-highlight"
+                    id="lArmHighlight"
+                    d="M79 108 C102 123 114 160 85 155"
+                  />
+                  <path
+                    class="arm-reflection"
+                    id="lArmReflection"
+                    d="M79 108 C102 123 114 160 85 155"
+                  />
+                </g>
+              </svg>
+              <svg
+                class="limb-art hand-layer"
+                viewBox="0 0 248 258"
+                aria-hidden="true"
+              >
+                <g transform="translate(124 0) scale(-1 1)">
+                  <g
+                    id="lHand"
+                    transform="translate(85 155) rotate(100.2) scale(.91)"
+                  >
+                    <path
+                      d="M-4.7 -11 Q0 -9.9 4.7 -11 M-4.7 -7 Q0 -5.9 4.7 -7 M-4.7 -3 Q0 -1.9 4.7 -3"
+                      fill="none"
+                      stroke="#804326"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="-7.8"
+                      y="-0.8"
+                      width="15.6"
+                      height="6.5"
+                      rx="3.2"
+                      fill="url(#lGloveCream)"
+                      class="hand-outline"
+                    />
+                    <g id="lPalm" class="glove-pose" data-pose="rest">
+                      <g class="palm-open">
+                        <path
+                          d="M-6.4 3.4 C-9.4 5.4 -11 8.7 -11.8 13.2 C-13 17.3 -15.8 21.6 -16 25.3 C-16.3 28.5 -14.6 30.1 -12.4 29.8 C-10 29.5 -8.7 27.1 -7.6 24.4 L-6.7 22 C-6 20.4 -5.1 20.7 -5.3 22.4 L-6.2 31.8 C-6.5 35.3 -5.0 37.2 -2.4 37.2 C.4 37.2 1.7 35.1 1.8 31.7 L2.2 23.5 C2.3 21.7 3.2 21.4 3.8 23.1 L6 30.3 C7 33.6 9.2 34.8 11.6 33.2 C13.6 31.9 13.8 29.5 12.8 26.9 L10.3 19.8 C9.8 18.6 10.5 18.3 11.3 19.1 C14.2 22.6 17.3 24.6 19.5 22.2 C21.6 19.9 19.8 17 17.3 14.6 C14.1 11.8 12.8 8.9 10.9 6.9 C9.5 5.1 8.6 4.2 6.7 3.4 Q0 5.5 -6.4 3.4Z"
+                          fill="url(#lGloveCream)"
+                          class="hand-outline"
+                        />
+                        <path
+                          d="M-6.4 3.4 C-9.4 5.4 -11 8.7 -11.8 13.2 C-13 17.3 -15.8 21.6 -16 25.3 C-16.3 28.5 -14.6 30.1 -12.4 29.8 C-10 29.5 -8.7 27.1 -7.6 24.4 L-6.7 22 C-6 20.4 -5.1 20.7 -5.3 22.4 L-6.2 31.8 C-6.5 35.3 -5.0 37.2 -2.4 37.2 C.4 37.2 1.7 35.1 1.8 31.7 L2.2 23.5 C2.3 21.7 3.2 21.4 3.8 23.1 L6 30.3 C7 33.6 9.2 34.8 11.6 33.2 C13.6 31.9 13.8 29.5 12.8 26.9 L10.3 19.8 C9.8 18.6 10.5 18.3 11.3 19.1 C14.2 22.6 17.3 24.6 19.5 22.2 C21.6 19.9 19.8 17 17.3 14.6 C14.1 11.8 12.8 8.9 10.9 6.9 C9.5 5.1 8.6 4.2 6.7 3.4 Q0 5.5 -6.4 3.4Z"
+                          fill="url(#lFineWeave)"
+                          opacity=".48"
+                        />
+                        <path
+                          d="M12 13Q8.4 11.5 5.6 14.7Q4 17.7 7.4 20.4Q10 22 12.7 20.1 M-6.8 15.6Q-2.4 16.8 -.9 19.5"
+                          class="glove-crease"
+                        />
+                        <path
+                          d="M-11.8 18.1Q-14.5 23.4 -13.7 27 M-4.2 24.6L-4.7 32.9 M4.8 25L7.5 30.7"
+                          class="glove-highlight"
+                        />
+                      </g>
+                      <g class="palm-rest">
+                        <path
+                          d="M-6.4 3.5 C-10.4 5.4 -13.3 10 -13.5 15.6 C-15.4 20 -14.4 24.5 -10.9 26.3 C-8.3 27.6 -5.8 26.2 -4.6 24.7 C-3.0 28.8 -.6 30.4 2.1 29.3 C4.6 28.1 5.3 26.4 5.4 24.7 C8.7 27.2 12.2 25.9 13.1 22.7 C13.4 21.6 13.2 20.2 12.8 19.3 C17.7 20.3 20.1 16.6 17.2 12.9 C14.3 9.1 11.7 6.1 7 3.5 Q0 5.7 -6.4 3.5Z"
+                          fill="url(#lGloveCream)"
+                          class="hand-outline"
+                        />
+                        <path
+                          d="M-6.4 3.5 C-10.4 5.4 -13.3 10 -13.5 15.6 C-15.4 20 -14.4 24.5 -10.9 26.3 C-8.3 27.6 -5.8 26.2 -4.6 24.7 C-3.0 28.8 -.6 30.4 2.1 29.3 C4.6 28.1 5.3 26.4 5.4 24.7 C8.7 27.2 12.2 25.9 13.1 22.7 C13.4 21.6 13.2 20.2 12.8 19.3 C17.7 20.3 20.1 16.6 17.2 12.9 C14.3 9.1 11.7 6.1 7 3.5 Q0 5.7 -6.4 3.5Z"
+                          fill="url(#lFineWeave)"
+                          opacity=".48"
+                        />
+                        <path
+                          d="M-8.5 14.8Q-5.4 17.1 -5.0 20.6L-4.6 24.7 M.1 16.1Q3.3 18 4.3 21.3L5.4 24.7 M12.4 12.2Q8.2 10.3 5.9 13.4Q4.1 16.1 7.8 18.3Q10.2 19.8 12.8 19.3"
+                          class="glove-crease"
+                        />
+                        <path
+                          d="M-10.7 11.6Q-13.1 18.5 -10.2 23.7"
+                          class="glove-highlight"
+                        />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+              <svg
+                class="limb-art limb-art-right"
+                viewBox="0 0 248 258"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient
+                    id="rArmOrange"
+                    x1="0%"
+                    y1="7%"
+                    x2="82%"
+                    y2="100%"
+                  >
+                    <stop stop-color="#ffbd75" />
+                    <stop offset=".22" stop-color="#ffa751" />
+                    <stop offset=".59" stop-color="#ee8637" />
+                    <stop offset=".83" stop-color="#b65a25" />
+                    <stop offset="1" stop-color="#f5a35b" />
+                  </linearGradient>
+                  <filter
+                    id="rClothGrain"
+                    x="-4%"
+                    y="-4%"
+                    width="108%"
+                    height="108%"
+                  >
+                    <feTurbulence
+                      type="fractalNoise"
+                      baseFrequency=".9"
+                      numOctaves="3"
+                      seed="17"
+                      stitchTiles="stitch"
+                      result="noise"
+                    />
+                    <feColorMatrix
+                      in="noise"
+                      type="saturate"
+                      values="0"
+                      result="gray"
+                    />
+                    <feComponentTransfer in="gray" result="subtle">
+                      <feFuncA type="linear" slope=".075" />
+                    </feComponentTransfer>
+                    <feComposite
+                      in="subtle"
+                      in2="SourceAlpha"
+                      operator="in"
+                      result="cloth"
+                    />
+                    <feBlend in="SourceGraphic" in2="cloth" mode="multiply" />
+                  </filter>
+                  <pattern
+                    id="rFineWeave"
+                    width="1.2"
+                    height="1.2"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M0 .3H1.2M.3 0V1.2"
+                      stroke="#9f7957"
+                      stroke-width=".16"
+                      opacity=".26"
+                    />
+                    <path
+                      d="M0 .85H1.2"
+                      stroke="#fff8e7"
+                      stroke-width=".2"
+                      opacity=".5"
+                    />
+                  </pattern>
+                  <radialGradient
+                    id="rGloveCream"
+                    cx="29%"
+                    cy="22%"
+                    fx="26%"
+                    fy="19%"
+                    r="91%"
+                  >
+                    <stop stop-color="#fffef8" />
+                    <stop offset=".31" stop-color="#fff8e8" />
+                    <stop offset=".58" stop-color="#f2e7d4" />
+                    <stop offset=".85" stop-color="#e0d1b9" />
+                    <stop offset="1" stop-color="#c7b59d" />
+                  </radialGradient>
+                </defs>
+                <g transform="translate(124 0) scale(1 1)">
+                  <path
+                    class="arm-outer"
+                    id="rArmOuter"
+                    d="M79 108 C99 121 112 121 120 84"
+                  />
+                  <path
+                    class="arm-inner"
+                    id="rArmInner"
+                    stroke="url(#rArmOrange)"
+                    d="M79 108 C99 121 112 121 120 84"
+                  />
+                  <path
+                    class="arm-highlight"
+                    id="rArmHighlight"
+                    d="M79 108 C99 121 112 121 120 84"
+                  />
+                  <path
+                    class="arm-reflection"
+                    id="rArmReflection"
+                    d="M79 108 C99 121 112 121 120 84"
+                  />
+                </g>
+              </svg>
+              <svg
+                class="limb-art hand-layer"
+                viewBox="0 0 248 258"
+                aria-hidden="true"
+              >
+                <g transform="translate(124 0) scale(1 1)">
+                  <g
+                    id="rHand"
+                    transform="translate(120 84) rotate(-167.8) scale(.91)"
+                  >
+                    <path
+                      d="M-4.7 -11 Q0 -9.9 4.7 -11 M-4.7 -7 Q0 -5.9 4.7 -7 M-4.7 -3 Q0 -1.9 4.7 -3"
+                      fill="none"
+                      stroke="#804326"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="-7.8"
+                      y="-0.8"
+                      width="15.6"
+                      height="6.5"
+                      rx="3.2"
+                      fill="url(#rGloveCream)"
+                      class="hand-outline"
+                    />
+                    <g id="rPalm" class="glove-pose" data-pose="open">
+                      <g class="palm-open">
+                        <path
+                          d="M-6.4 3.4 C-9.4 5.4 -11 8.7 -11.8 13.2 C-13 17.3 -15.8 21.6 -16 25.3 C-16.3 28.5 -14.6 30.1 -12.4 29.8 C-10 29.5 -8.7 27.1 -7.6 24.4 L-6.7 22 C-6 20.4 -5.1 20.7 -5.3 22.4 L-6.2 31.8 C-6.5 35.3 -5.0 37.2 -2.4 37.2 C.4 37.2 1.7 35.1 1.8 31.7 L2.2 23.5 C2.3 21.7 3.2 21.4 3.8 23.1 L6 30.3 C7 33.6 9.2 34.8 11.6 33.2 C13.6 31.9 13.8 29.5 12.8 26.9 L10.3 19.8 C9.8 18.6 10.5 18.3 11.3 19.1 C14.2 22.6 17.3 24.6 19.5 22.2 C21.6 19.9 19.8 17 17.3 14.6 C14.1 11.8 12.8 8.9 10.9 6.9 C9.5 5.1 8.6 4.2 6.7 3.4 Q0 5.5 -6.4 3.4Z"
+                          fill="url(#rGloveCream)"
+                          class="hand-outline"
+                        />
+                        <path
+                          d="M-6.4 3.4 C-9.4 5.4 -11 8.7 -11.8 13.2 C-13 17.3 -15.8 21.6 -16 25.3 C-16.3 28.5 -14.6 30.1 -12.4 29.8 C-10 29.5 -8.7 27.1 -7.6 24.4 L-6.7 22 C-6 20.4 -5.1 20.7 -5.3 22.4 L-6.2 31.8 C-6.5 35.3 -5.0 37.2 -2.4 37.2 C.4 37.2 1.7 35.1 1.8 31.7 L2.2 23.5 C2.3 21.7 3.2 21.4 3.8 23.1 L6 30.3 C7 33.6 9.2 34.8 11.6 33.2 C13.6 31.9 13.8 29.5 12.8 26.9 L10.3 19.8 C9.8 18.6 10.5 18.3 11.3 19.1 C14.2 22.6 17.3 24.6 19.5 22.2 C21.6 19.9 19.8 17 17.3 14.6 C14.1 11.8 12.8 8.9 10.9 6.9 C9.5 5.1 8.6 4.2 6.7 3.4 Q0 5.5 -6.4 3.4Z"
+                          fill="url(#rFineWeave)"
+                          opacity=".48"
+                        />
+                        <path
+                          d="M12 13Q8.4 11.5 5.6 14.7Q4 17.7 7.4 20.4Q10 22 12.7 20.1 M-6.8 15.6Q-2.4 16.8 -.9 19.5"
+                          class="glove-crease"
+                        />
+                        <path
+                          d="M-11.8 18.1Q-14.5 23.4 -13.7 27 M-4.2 24.6L-4.7 32.9 M4.8 25L7.5 30.7"
+                          class="glove-highlight"
+                        />
+                      </g>
+                      <g class="palm-rest">
+                        <path
+                          d="M-6.4 3.5 C-10.4 5.4 -13.3 10 -13.5 15.6 C-15.4 20 -14.4 24.5 -10.9 26.3 C-8.3 27.6 -5.8 26.2 -4.6 24.7 C-3.0 28.8 -.6 30.4 2.1 29.3 C4.6 28.1 5.3 26.4 5.4 24.7 C8.7 27.2 12.2 25.9 13.1 22.7 C13.4 21.6 13.2 20.2 12.8 19.3 C17.7 20.3 20.1 16.6 17.2 12.9 C14.3 9.1 11.7 6.1 7 3.5 Q0 5.7 -6.4 3.5Z"
+                          fill="url(#rGloveCream)"
+                          class="hand-outline"
+                        />
+                        <path
+                          d="M-6.4 3.5 C-10.4 5.4 -13.3 10 -13.5 15.6 C-15.4 20 -14.4 24.5 -10.9 26.3 C-8.3 27.6 -5.8 26.2 -4.6 24.7 C-3.0 28.8 -.6 30.4 2.1 29.3 C4.6 28.1 5.3 26.4 5.4 24.7 C8.7 27.2 12.2 25.9 13.1 22.7 C13.4 21.6 13.2 20.2 12.8 19.3 C17.7 20.3 20.1 16.6 17.2 12.9 C14.3 9.1 11.7 6.1 7 3.5 Q0 5.7 -6.4 3.5Z"
+                          fill="url(#rFineWeave)"
+                          opacity=".48"
+                        />
+                        <path
+                          d="M-8.5 14.8Q-5.4 17.1 -5.0 20.6L-4.6 24.7 M.1 16.1Q3.3 18 4.3 21.3L5.4 24.7 M12.4 12.2Q8.2 10.3 5.9 13.4Q4.1 16.1 7.8 18.3Q10.2 19.8 12.8 19.3"
+                          class="glove-crease"
+                        />
+                        <path
+                          d="M-10.7 11.6Q-13.1 18.5 -10.2 23.7"
+                          class="glove-highlight"
+                        />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+
+              <svg
+                class="limb-art clasp-forearms"
+                viewBox="0 0 248 258"
+                aria-hidden="true"
+              >
+                <defs>
+                  <clipPath id="lForearmClip">
+                    <rect x="-10" y="128" width="268" height="142" />
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#lForearmClip)">
+                  <g transform="translate(124 0) scale(-1 1)">
+                    <path
+                      class="arm-outer"
+                      id="lArmFrontOuter"
+                      d="M79 108 C102 123 114 160 85 155"
+                    />
+                    <path
+                      class="arm-inner"
+                      id="lArmFrontInner"
+                      stroke="url(#lArmOrange)"
+                      d="M79 108 C102 123 114 160 85 155"
+                    />
+                    <path
+                      class="arm-highlight"
+                      id="lArmFrontHighlight"
+                      d="M79 108 C102 123 114 160 85 155"
+                    />
+                    <path
+                      class="arm-reflection"
+                      id="lArmFrontReflection"
+                      d="M79 108 C102 123 114 160 85 155"
+                    />
+                  </g>
+                </g>
+              </svg>
+              <svg
+                class="limb-art clasp-forearms"
+                viewBox="0 0 248 258"
+                aria-hidden="true"
+              >
+                <defs>
+                  <clipPath id="rForearmClip">
+                    <rect x="-10" y="128" width="268" height="142" />
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#rForearmClip)">
+                  <g transform="translate(124 0) scale(1 1)">
+                    <path
+                      class="arm-outer"
+                      id="rArmFrontOuter"
+                      d="M79 108 C99 121 112 121 120 84"
+                    />
+                    <path
+                      class="arm-inner"
+                      id="rArmFrontInner"
+                      stroke="url(#rArmOrange)"
+                      d="M79 108 C99 121 112 121 120 84"
+                    />
+                    <path
+                      class="arm-highlight"
+                      id="rArmFrontHighlight"
+                      d="M79 108 C99 121 112 121 120 84"
+                    />
+                    <path
+                      class="arm-reflection"
+                      id="rArmFrontReflection"
+                      d="M79 108 C99 121 112 121 120 84"
+                    />
+                  </g>
+                </g>
+              </svg>
+              <svg
+                class="limb-art clasp-art"
+                id="claspArt"
+                viewBox="0 0 248 258"
+                aria-hidden="true"
+              >
+                <defs>
+                  <radialGradient id="claspCream" cx="34%" cy="22%" r="91%">
+                    <stop stop-color="#fffef7" />
+                    <stop offset=".57" stop-color="#fff4df" />
+                    <stop offset="1" stop-color="#ded0b7" />
+                  </radialGradient>
+                  <linearGradient
+                    id="claspOverlap"
+                    x1="0%"
+                    y1="0%"
+                    x2="95%"
+                    y2="100%"
+                  >
+                    <stop stop-color="#fcf8ec" />
+                    <stop offset="1" stop-color="#e1d2b9" />
+                  </linearGradient>
+                </defs>
+                <g class="clasp-pair" transform="translate(124 150)">
+                  <!-- The two wrist ends enter from opposite sides; the rear glove curls around the front. -->
+                  <path
+                    d="M20 -5 C15 -6 12 -11 8 -15 C4 -19 -1 -19 -5 -14 C-7 -11 -5 -7 -2 -6 L-8 -2 C-12 0 -12 4 -9 8 L-1 12 C5 14 11 10 15 7 L20 5Z"
+                    fill="url(#claspOverlap)"
+                    stroke="#624332"
+                    stroke-width="1.35"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M5 -15 Q7 -12 4 -8 M9 -11 Q10 -7 7 -4 M13 -7 Q13 -4 10 -2"
+                    fill="none"
+                    stroke="#8a715a"
+                    stroke-width=".85"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M-20 -5 C-15 -6 -12 -9 -9 -13 C-6 -16 -2 -17 1 -15 C4 -13 4 -10 1 -8 L-3 -5 C1 -5 7 -6 11 -3 C15 0 13 3 10 4 L5 5 C9 5 11 8 9 11 C7 14 4 14 0 12 L-5 11 C-7 15 -11 15 -15 12 Q-18 10 -20 6Z"
+                    fill="url(#claspCream)"
+                    stroke="#624332"
+                    stroke-width="1.45"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M-12 -8 Q-8 -4 -3 -5 M-11 1 Q-5 2 0 0 Q6 -1 10 4 M-10 7 Q-4 6 1 8 Q5 10 5 12 M-5 11 Q-8 8 -10 7"
+                    fill="none"
+                    stroke="#856b58"
+                    stroke-width="1.05"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M-15 -2 Q-12 -5 -11 -6 M-15 3 Q-14 6 -12 8 M2 -12Q5 -9 3 -7"
+                    fill="none"
+                    stroke="#fffdf4"
+                    stroke-width=".9"
+                    stroke-linecap="round"
+                  />
+                </g>
+              </svg>
+              <!-- Thin Dark Rubber-Hose Legs & Chunky Orange Lace-Up Boots -->
+              <div class="leg leg-left">
+                <div class="boot">
+                  <svg viewBox="0 0 40 28" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="lBoot" cx="35%" cy="15%" r="86%">
+                        <stop stop-color="#ffdc94" />
+                        <stop offset=".20" stop-color="#ffc674" />
+                        <stop offset=".48" stop-color="#f79f4c" />
+                        <stop offset=".78" stop-color="#c97130" />
+                        <stop offset="1" stop-color="#9c4c20" />
+                      </radialGradient>
+                    </defs>
+                    <g transform="translate(20 0) scale(-1 1) translate(-20 0)">
+                      <path
+                        d="M11 4Q13 1 19 3L24 5Q24 10 27 13Q38 14 39 21L39 25Q22 28 4 24L4 20Q4 13 11 4Z"
+                        fill="url(#lBoot)"
+                        stroke="#704128"
+                        stroke-width="1.2"
+                      />
+                      <rect
+                        x="9"
+                        y="2"
+                        width="17"
+                        height="6"
+                        rx="3"
+                        fill="url(#lBoot)"
+                        stroke="#704128"
+                        stroke-width=".9"
+                      />
+                      <path
+                        d="M6 23Q22 26 38 23"
+                        fill="none"
+                        stroke="#ffe2a6"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M19 10l6 0M21 13l6 1M23 16l5 1"
+                        stroke="#77472d"
+                        stroke-width="1.3"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M28 16Q35 16 36 20"
+                        stroke="#ffe3a6"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        fill="none"
+                      />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div class="leg leg-right">
+                <div class="boot">
+                  <svg viewBox="0 0 40 28" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="rBoot" cx="35%" cy="15%" r="86%">
+                        <stop stop-color="#ffdc94" />
+                        <stop offset=".20" stop-color="#ffc674" />
+                        <stop offset=".48" stop-color="#f79f4c" />
+                        <stop offset=".78" stop-color="#c97130" />
+                        <stop offset="1" stop-color="#9c4c20" />
+                      </radialGradient>
+                    </defs>
+                    <g transform="translate(20 0) scale(1 1) translate(-20 0)">
+                      <path
+                        d="M11 4Q13 1 19 3L24 5Q24 10 27 13Q38 14 39 21L39 25Q22 28 4 24L4 20Q4 13 11 4Z"
+                        fill="url(#rBoot)"
+                        stroke="#704128"
+                        stroke-width="1.2"
+                      />
+                      <rect
+                        x="9"
+                        y="2"
+                        width="17"
+                        height="6"
+                        rx="3"
+                        fill="url(#rBoot)"
+                        stroke="#704128"
+                        stroke-width=".9"
+                      />
+                      <path
+                        d="M6 23Q22 26 38 23"
+                        fill="none"
+                        stroke="#ffe2a6"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M19 10l6 0M21 13l6 1M23 16l5 1"
+                        stroke="#77472d"
+                        stroke-width="1.3"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M28 16Q35 16 36 20"
+                        stroke="#ffe3a6"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        fill="none"
+                      />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Vintage 1930s Clock-Face Body (NO clock hands obstructing face) -->
+              <div class="clock-body">
+                <svg
+                  class="dial-material"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 184 184"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient
+                      id="caseDepth"
+                      x1="0%"
+                      y1="0%"
+                      x2="95%"
+                      y2="95%"
+                    >
+                      <stop stop-color="#fff0ae" />
+                      <stop offset=".2" stop-color="#ffa73a" />
+                      <stop offset=".47" stop-color="#b66227" />
+                      <stop offset=".67" stop-color="#a44918" />
+                      <stop offset=".82" stop-color="#e38733" />
+                      <stop offset="1" stop-color="#5b2615" />
+                    </linearGradient>
+                    <linearGradient
+                      id="caseBevel"
+                      x1="6%"
+                      y1="1%"
+                      x2="85%"
+                      y2="100%"
+                    >
+                      <stop stop-color="#fff6c9" />
+                      <stop offset=".12" stop-color="#ffd78b" />
+                      <stop offset=".33" stop-color="#ec9a43" />
+                      <stop offset=".5" stop-color="#aa5123" />
+                      <stop offset=".72" stop-color="#ed923b" />
+                      <stop offset=".86" stop-color="#ffc575" />
+                      <stop offset="1" stop-color="#9a431b" />
+                    </linearGradient>
+                    <radialGradient
+                      id="dialAmber"
+                      cx="28%"
+                      cy="24%"
+                      r="83%"
+                      fx="30%"
+                      fy="24%"
+                    >
+                      <stop stop-color="#ffbd69" />
+                      <stop offset=".24" stop-color="#ffab49" />
+                      <stop offset=".52" stop-color="#fa902c" />
+                      <stop offset=".81" stop-color="#ee751f" />
+                      <stop offset=".96" stop-color="#da641b" />
+                      <stop offset="1" stop-color="#c45519" />
+                    </radialGradient>
+                    <radialGradient id="dialShade">
+                      <stop
+                        offset=".58"
+                        stop-color="#ffe1a2"
+                        stop-opacity="0"
+                      />
+                      <stop
+                        offset=".82"
+                        stop-color="#a24c21"
+                        stop-opacity=".05"
+                      />
+                      <stop
+                        offset="1"
+                        stop-color="#793010"
+                        stop-opacity=".35"
+                      />
+                    </radialGradient>
+                    <linearGradient id="dialGlint" x1="0" y1="0" x2="1" y2=".9">
+                      <stop stop-color="#fff0b8" stop-opacity=".83" />
+                      <stop
+                        offset=".42"
+                        stop-color="#ffe3a5"
+                        stop-opacity=".21"
+                      />
+                      <stop offset="1" stop-color="#ffe3a5" stop-opacity="0" />
+                    </linearGradient>
+                    <radialGradient id="dialReturn" cx="85%" cy="83%" r="43%">
+                      <stop stop-color="#ffe6aa" stop-opacity=".2" />
+                      <stop offset="1" stop-color="#ffe6aa" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="edgeSweep" x1="0" y1="0" x2="1" y2="1">
+                      <stop stop-color="#fff3bc" />
+                      <stop
+                        offset=".26"
+                        stop-color="#ffcb77"
+                        stop-opacity=".4"
+                      />
+                      <stop
+                        offset=".65"
+                        stop-color="#ff7730"
+                        stop-opacity=".02"
+                      />
+                      <stop
+                        offset=".9"
+                        stop-color="#ffc87e"
+                        stop-opacity=".69"
+                      />
+                      <stop offset="1" stop-color="#ffefae" />
+                    </linearGradient>
+                    <pattern
+                      id="fineScan"
+                      width="2"
+                      height="1.55"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <path
+                        d="M0 .5H2"
+                        fill="none"
+                        stroke="#ffe4a7"
+                        stroke-width=".32"
+                        opacity=".24"
+                      />
+                      <path
+                        d="M0 1.3H2"
+                        fill="none"
+                        stroke="#91481e"
+                        stroke-width=".22"
+                        opacity=".12"
+                      />
+                    </pattern>
+                    <filter
+                      id="dialNoise"
+                      x="0%"
+                      y="0%"
+                      width="100%"
+                      height="100%"
+                    >
+                      <feTurbulence
+                        type="fractalNoise"
+                        baseFrequency=".68"
+                        numOctaves="3"
+                        seed="12"
+                        stitchTiles="stitch"
+                      />
+                      <feColorMatrix type="saturate" values="0" />
+                      <feComponentTransfer>
+                        <feFuncA type="linear" slope=".16" />
+                      </feComponentTransfer>
+                      <feBlend in="SourceGraphic" mode="soft-light" />
+                    </filter>
+                    <filter
+                      id="softRim"
+                      x="-40%"
+                      y="-40%"
+                      width="180%"
+                      height="180%"
+                    >
+                      <feGaussianBlur stdDeviation="1.25" />
+                    </filter>
+                    <clipPath id="dialClip">
+                      <circle cx="92" cy="92" r="75.1" />
+                    </clipPath>
+                  </defs>
+                  <!-- Physical case depth, warmer reflected light on the bottom and a raised front bezel. -->
+                  <circle
+                    cx="88"
+                    cy="93"
+                    r="80.7"
+                    fill="url(#caseDepth)"
+                    stroke="#79432a"
+                    stroke-width="1.4"
+                  />
+                  <path
+                    d="M31 38 A81 81 0 0 0 28 144"
+                    fill="none"
+                    stroke="#fff2bd"
+                    stroke-width="1.8"
+                    opacity=".88"
+                    stroke-linecap="round"
+                  />
+                  <circle
+                    cx="92"
+                    cy="92"
+                    r="79.9"
+                    fill="url(#caseBevel)"
+                    stroke="#633823"
+                    stroke-width="1.85"
+                  />
+                  <circle
+                    cx="92"
+                    cy="92"
+                    r="77.9"
+                    fill="#a05c31"
+                    stroke="#774026"
+                    stroke-width=".9"
+                  />
+                  <circle
+                    cx="92"
+                    cy="92"
+                    r="76.4"
+                    fill="#bc602b"
+                    stroke="#f39242"
+                    stroke-width=".4"
+                  />
+                  <circle cx="92" cy="92" r="75.1" fill="url(#dialAmber)" />
+                  <g clip-path="url(#dialClip)">
+                    <circle
+                      cx="92"
+                      cy="92"
+                      r="75.3"
+                      fill="url(#dialAmber)"
+                      filter="url(#dialNoise)"
+                      opacity=".55"
+                    />
+                    <circle cx="92" cy="92" r="75.1" fill="url(#dialShade)" />
+                    <circle cx="92" cy="92" r="75.1" fill="url(#dialReturn)" />
+                    <circle
+                      cx="92"
+                      cy="92"
+                      r="75.1"
+                      fill="url(#fineScan)"
+                      opacity=".29"
+                    />
+                    <path
+                      d="M25 57 Q48 15 110 18 Q136 24 152 41 Q77 13 36 66 Q27 79 25 57Z"
+                      fill="url(#dialGlint)"
+                      opacity=".55"
+                    />
+                    <path
+                      d="M23 102Q14 58 52 28"
+                      stroke="#fff2bc"
+                      stroke-width="1.8"
+                      opacity=".38"
+                      fill="none"
+                      filter="url(#softRim)"
+                    />
+                  </g>
+                  <circle
+                    cx="92"
+                    cy="92"
+                    r="75.2"
+                    fill="none"
+                    stroke="#a54e25"
+                    stroke-width=".85"
+                    opacity=".6"
+                  />
+                  <path
+                    d="M22 61A77 77 0 0 1 119 20"
+                    fill="none"
+                    stroke="url(#edgeSweep)"
+                    stroke-width=".75"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M142 151A77 77 0 0 1 67 165"
+                    fill="none"
+                    stroke="#ffce8c"
+                    stroke-width=".65"
+                    stroke-linecap="round"
+                    opacity=".7"
+                  />
+                  <g class="rim-lights">
+                    <circle
+                      cx="17.2"
+                      cy="76"
+                      r="2.2"
+                      fill="#fff1c3"
+                      filter="url(#softRim)"
+                    />
+                    <path
+                      d="M11.5 76h11.4m-5.7-5v10"
+                      stroke="#fff3d4"
+                      stroke-width=".7"
+                      opacity=".9"
+                      stroke-linecap="round"
+                    />
+                  </g>
+                </svg>
+                <!-- Full 12-Hour Ticks -->
+                <div class="tick tick-cardinal tick-12"></div>
+                <div class="tick tick-minor tick-1"></div>
+                <div class="tick tick-minor tick-2"></div>
+                <div class="tick tick-cardinal tick-3"></div>
+                <div class="tick tick-minor tick-4"></div>
+                <div class="tick tick-minor tick-5"></div>
+                <div class="tick tick-cardinal tick-6"></div>
+                <div class="tick tick-minor tick-7"></div>
+                <div class="tick tick-minor tick-8"></div>
+                <div class="tick tick-cardinal tick-9"></div>
+                <div class="tick tick-minor tick-10"></div>
+                <div class="tick tick-minor tick-11"></div>
+
+                <!-- Small round dark-brown center nose dot -->
+                <div class="nose-dot"></div>
+
+                <!-- Expressive Face -->
+                <div class="face">
+                  <svg
+                    class="expressive-eyes"
+                    viewBox="0 0 158 158"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <radialGradient id="eyePearl" cx="25%" cy="20%" r="92%">
+                        <stop stop-color="#fff9e4" />
+                        <stop offset=".4" stop-color="#fff1d2" />
+                        <stop offset=".84" stop-color="#f5deb6" />
+                        <stop offset="1" stop-color="#e5bf90" />
+                      </radialGradient>
+                      <linearGradient
+                        id="pupilInk"
+                        x1="0%"
+                        y1="0%"
+                        x2="75%"
+                        y2="100%"
+                      >
+                        <stop stop-color="#945335" />
+                        <stop offset=".4" stop-color="#793c29" />
+                        <stop offset="1" stop-color="#5e3022" />
+                      </linearGradient>
+                      <linearGradient
+                        id="lidAmber"
+                        x1="0%"
+                        y1="0%"
+                        x2="0%"
+                        y2="100%"
+                      >
+                        <stop stop-color="#ffb34f" />
+                        <stop offset="1" stop-color="#f79b3a" />
+                      </linearGradient>
+                      <clipPath id="leftEyeContour">
+                        <path
+                          d="M33 75C29 64 31 48 37 38C43 28 52 26 60 34C69 43 74 60 73 74Q72 83 65 85L45 85Q36 84 33 75Z"
+                        />
+                      </clipPath>
+                      <clipPath id="rightEyeContour">
+                        <path
+                          d="M85 74C83 61 87 44 96 34C103 26 113 28 120 38C127 48 130 64 125 75Q123 83 114 85L94 85Q86 84 85 74Z"
+                        />
+                      </clipPath>
+                    </defs>
+                    <g class="vector-eye eye-left" id="eyeLeft">
+                      <path
+                        class="open-lashes"
+                        d="M38.5 35Q34 31 33 26 Q34.6 28.8 40 33.8Z M45 30.8Q42.3 25.3 44 21 Q44.8 25.6 47 29.8Z M51 29.8Q53 25.3 55 21.5 Q55.7 25.7 53 30Z M58.1 32.8 Q63.2 29.9 66 25.2 Q65.4 29.7 60 34Z"
+                        fill="#633925"
+                      />
+                      <path
+                        d="M33 75C29 64 31 48 37 38C43 28 52 26 60 34C69 43 74 60 73 74Q72 83 65 85L45 85Q36 84 33 75Z"
+                        fill="url(#eyePearl)"
+                        stroke="#623925"
+                        stroke-width="1.85"
+                        stroke-linejoin="round"
+                      />
+                      <g clip-path="url(#leftEyeContour)">
+                        <g id="pupilLeft">
+                          <path
+                            d="M53 45C47 45 43 52 43 63C43 74 47 81 53 81C59 81 63 74 63 63C63 56 61 50 58 47L53 57L55 45Q54 45 53 45Z"
+                            fill="url(#pupilInk)"
+                          />
+                        </g>
+                      </g>
+                      <path
+                        d="M34 59Q31 44 40 36"
+                        fill="none"
+                        stroke="#fff7e3"
+                        opacity=".55"
+                        stroke-width=".65"
+                        stroke-linecap="round"
+                      />
+                      <g class="thoughtful-lid">
+                        <g clip-path="url(#leftEyeContour)">
+                          <path
+                            d="M22 22H80V47Q53 57 25 50Z"
+                            fill="url(#lidAmber)"
+                          />
+                          <path
+                            d="M31 50Q52 55 73 48"
+                            stroke="#633925"
+                            stroke-width="1.6"
+                            fill="none"
+                            stroke-linecap="round"
+                          />
+                        </g>
+                        <path
+                          d="M36 51Q30 49 30 45M44 53Q39 49 40 43M53 53Q48 47 51 43M62 51Q59 47 61 43"
+                          stroke="#633925"
+                          stroke-width="1.25"
+                          fill="none"
+                          stroke-linecap="round"
+                        />
+                      </g>
+                    </g>
+                    <g class="vector-eye eye-right" id="eyeRight">
+                      <g
+                        class="open-lashes"
+                        transform="translate(158 0) scale(-1 1)"
+                      >
+                        <path
+                          d="M38.5 35Q34 31 33 26 Q34.6 28.8 40 33.8Z M45 30.8Q42.3 25.3 44 21 Q44.8 25.6 47 29.8Z M51 29.8Q53 25.3 55 21.5 Q55.7 25.7 53 30Z M58.1 32.8 Q63.2 29.9 66 25.2 Q65.4 29.7 60 34Z"
+                          fill="#633925"
+                        />
+                      </g>
+                      <path
+                        d="M85 74C83 61 87 44 96 34C103 26 113 28 120 38C127 48 130 64 125 75Q123 83 114 85L94 85Q86 84 85 74Z"
+                        fill="url(#eyePearl)"
+                        stroke="#623925"
+                        stroke-width="1.85"
+                        stroke-linejoin="round"
+                      />
+                      <g clip-path="url(#rightEyeContour)">
+                        <g id="pupilRight">
+                          <g transform="translate(52 0)">
+                            <path
+                              d="M53 45C47 45 43 52 43 63C43 74 47 81 53 81C59 81 63 74 63 63C63 56 61 50 58 47L53 57L55 45Q54 45 53 45Z"
+                              fill="url(#pupilInk)"
+                            />
+                          </g>
+                        </g>
+                      </g>
+                      <path
+                        d="M87 58Q90 42 98 35"
+                        fill="none"
+                        stroke="#fff7e3"
+                        opacity=".55"
+                        stroke-width=".65"
+                        stroke-linecap="round"
+                      />
+                      <g class="thoughtful-lid">
+                        <g clip-path="url(#rightEyeContour)">
+                          <path
+                            d="M78 21H137V45Q105 53 78 49Z"
+                            fill="url(#lidAmber)"
+                          />
+                          <path
+                            d="M85 49Q106 52 127 44"
+                            stroke="#633925"
+                            stroke-width="1.6"
+                            fill="none"
+                            stroke-linecap="round"
+                          />
+                        </g>
+                        <path
+                          d="M90 50Q84 47 85 42M99 51Q95 46 96 40M108 50Q105 45 107 39M117 48Q116 43 119 39"
+                          stroke="#633925"
+                          stroke-width="1.25"
+                          fill="none"
+                          stroke-linecap="round"
+                        />
+                      </g>
+                    </g>
+                    <path
+                      class="vector-brow vector-brow-left"
+                      d="M35 26Q47 17 65 23"
+                      fill="none"
+                      stroke="#754027"
+                      stroke-linecap="round"
+                      stroke-width="2.9"
+                    />
+                    <path
+                      class="vector-brow vector-brow-right"
+                      d="M91 23Q109 17 123 26"
+                      fill="none"
+                      stroke="#754027"
+                      stroke-linecap="round"
+                      stroke-width="2.9"
+                    />
+                  </svg>
+                  <svg
+                    viewBox="0 0 64 32"
+                    class="mouth-art"
+                    id="mixxMouth"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient
+                        id="mouthDepth"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop stop-color="#653628" />
+                        <stop offset=".7" stop-color="#8c4530" />
+                        <stop offset="1" stop-color="#aa6546" />
+                      </linearGradient>
+                      <linearGradient
+                        id="toothCream"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop stop-color="#fff9e4" />
+                        <stop offset="1" stop-color="#efd4a5" />
+                      </linearGradient>
+                      <radialGradient id="tongueShade">
+                        <stop stop-color="#eab18d" />
+                        <stop offset="1" stop-color="#bc7857" />
+                      </radialGradient>
+                    </defs>
+                    <path
+                      id="mouthOutline"
+                      d="M6 11Q29 21 58 8Q51 24 34 27Q19 27 6 11Z"
+                      fill="url(#mouthDepth)"
+                      stroke="#824526"
+                      stroke-width="1.2"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      id="mouthTeeth"
+                      d="M10 13Q32 20 54 11Q49 20 35 20Q20 21 10 13Z"
+                      fill="url(#toothCream)"
+                    />
+                    <path
+                      id="mouthTongue"
+                      d="M23 24Q34 20 43 24Q34 27 23 24Z"
+                      fill="url(#tongueShade)"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="projector-beam"></div>
+        <div class="projector-pad"></div>
+        <div class="projector-ring"></div>
+      </section>
+      <div class="composer-wrap">
+        <form id="chatForm">
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Talk to me…"
+            aria-label="Type a message"
+            autocomplete="off"
+            maxlength="3000"
+          />
+          <button
+            type="button"
+            class="icon-btn"
+            id="voiceBtn"
+            title="Toggle voice"
+            aria-label="Toggle voice"
+            aria-pressed="true"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 9v6h4l5 4V5L7 9H3Z" />
+              <path id="soundWave" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="settingsBtn"
+            title="AI connection settings"
+            aria-label="AI connection settings"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+              <circle cx="8" cy="7" r="2" fill="#19120d" />
+              <circle cx="16" cy="12" r="2" fill="#19120d" />
+              <circle cx="10" cy="17" r="2" fill="#19120d" />
+            </svg>
+          </button>
+          <button
+            type="submit"
+            id="sendBtn"
+            title="Send message"
+            aria-label="Send message"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 19V5m-7 7 7-7 7 7" />
+            </svg>
+          </button>
+          <button type="button" id="cancelBtn" hidden>Cancel</button>
+        </form>
+        <p class="meta">
+          <i></i><span id="modeLabel">Connecting to Groq…</span>
+          <button id="historyBtn" aria-haspopup="dialog">History</button>
+        </p>
+      </div>
+    </main>
+    <dialog id="backendDialog">
+      <h2>Groq connection</h2>
+      <p id="connectionDetails">Checking the local JavaScript backend…</p>
+      <p>
+        The API key is read only by the server from <code>.env</code>. Use the
+        speaker icon to switch between spoken and text-only answers.
+      </p>
+      <div class="dialog-buttons">
+        <button id="clearChat" type="button">Clear conversation</button
+        ><button id="refreshConnection" type="button">Refresh</button
+        ><button id="closeSettings" type="button">Close</button>
+      </div>
+    </dialog>
+    <dialog id="historyDialog" aria-labelledby="historyTitle">
+      <h2 id="historyTitle">Recent conversation</h2>
+      <div id="messages"></div>
+      <form method="dialog" class="dialog-buttons"><button>Close</button></form>
+    </dialog>
+    <script type="module" src="./public/js/app.js"></script>
+  </body>
+</html>

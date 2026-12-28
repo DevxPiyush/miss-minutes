@@ -22,11 +22,11 @@ Default model: `openai/gpt-oss-20b`. Change `GROQ_MODEL` in `.env` if you use a 
 
 ## Deployment
 
-For chat and voice replies, deploy the project root as a Node.js service. Include `package.json`, `server.js`, `src/`, `scripts/`, and `public/`. Use Node 22.13 or newer and start with `npm start`. No build step is required for this mode.
+For chat and voice replies, deploy the project root as a Node.js service. Include `index.html`, `package.json`, `server.js`, `src/`, `scripts/`, and `public/`. Use Node 22.13 or newer and start with `npm start`. No build step is required for this mode.
 
 - Set `GROQ_API_KEY` in the host's secret settings. Keep `.env` out of the deployment.
 - Set `HOST=0.0.0.0` when the service must listen on the container network. Use the platform-provided `PORT`.
-- Route both the website and `/api/*` to the same service. The server serves `public/index.html` at both `/` and `/index.html`. Use `/api/health` for the health check.
+- Route both the website and `/api/*` to the same service. The server serves `index.html` at both `/` and `/index.html`. Use `/api/health` for the health check.
 - Restrict access and add rate limits before making the service public.
 
 For a separate static frontend, run `npm run build` and publish `dist/` at the domain root. It contains `index.html`, `css/`, and `js/`. Chat still requires a same-origin proxy for `/api/*` to the Node service. Never publish the project root as a static directory.
@@ -57,7 +57,7 @@ The actual wording and expression are selected by the model and may vary.
 
 - `server.js` — HTTP routing and explicit list of public assets.
 - `src/http.js` and `src/groq.js` — request parsing, validation and Groq integration.
-- `public/index.html` — page markup and character SVG.
+- `index.html` — page markup and character SVG.
 - `public/css/` — hologram and interface styles.
 - `public/js/` — chat, shared state, speech and character animation modules.
 - `test/frontend.test.js` — browser behavior tests with simulated speech and network calls.
