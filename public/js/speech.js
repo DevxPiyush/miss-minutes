@@ -1,5 +1,5 @@
-import { $, state, bubble, reduced, holo } from './state.js';
-import { mouthShape } from './character.js';
+import { $, state, bubble, reduced } from './state.js';
+import { accentWord, mouthShape } from './character.js';
 export { cancelVoice, showDialog, talk };
 let visemeTimer,
   speechToken = 0,
@@ -67,27 +67,65 @@ function startWriting(text, token, spoken) {
     interval,
   );
 }
-function startVisemes(text, token) {
-  if (token !== speechToken) return;
+// Use word boundaries as anchors. Between them, estimate the shape of
+// each sound and leave the lips at rest during punctuation.
+function startVisemes(text, token, rate) {
   state.speaking = true;
   clearInterval(visemeTimer);
-  let i = 0;
-  const seq = text.toLowerCase().replace(/[^a-z ]/g, '');
-  const tick = () => {
-    if (token !== speechToken) return;
-    const ch = seq[i++ % Math.max(1, seq.length)] || ' ';
+  if (reduced.matches) return () => {};
+  let index = 0,
+    nextAt = 0,
+    boundaryAt = -Infinity;
+  function tick() {
+    const now = performance.now();
+    if (token !== speechToken || now < nextAt) return;
+    if (index >= text.length) {
+      mouthShape(state.expression);
+      nextAt = Infinity;
+      return;
+    }
+    const ch = text[index].toLowerCase();
+    if (/\s/.test(ch) && now - boundaryAt < 550) {
+      nextAt = boundaryAt + 550;
+      mouthShape('m');
+      return;
+    }
+    if (!index || /\s/.test(text[index - 1])) {
+      accentWord(/^\S+/.exec(text.slice(index))?.[0] || '');
+    }
+    const pause = /[.!?…]/.test(ch) ? 290 : /[,;:—]/.test(ch) ? 165 : 0;
     mouthShape(
-      /[ou]/.test(ch)
-        ? 'o'
-        : /[aeiy]/.test(ch)
-          ? 'a'
-          : /[mbp ]/.test(ch)
-            ? 'm'
-            : 'e',
+      pause || /\s/.test(ch)
+        ? 'm'
+        : /[ou]/.test(ch)
+          ? 'o'
+          : /[aiy]/.test(ch)
+            ? 'a'
+            : /[mbp]/.test(ch)
+              ? 'm'
+              : 'e',
     );
-  };
+    index++;
+    nextAt = now + (pause || (/[aeiou]/.test(ch) ? 86 : 54)) / rate;
+  }
   tick();
-  visemeTimer = setInterval(tick, 105);
+  visemeTimer = setInterval(tick, 20);
+  return (offset) => {
+    index = offset;
+    nextAt = 0;
+    boundaryAt = performance.now();
+    tick();
+  };
+}
+function chooseVoice(voices) {
+  const english = voices.filter((v) => /^en[-_]/i.test(v.lang));
+  const score = (v) =>
+    (/natural|neural|premium|enhanced/i.test(v.name) ? 4 : 0) +
+    (/Samantha|Zira|Jenny|Aria|Ava|Sonia|Female|Google US English/i.test(v.name)
+      ? 5
+      : 0) +
+    (/^en[-_]US/i.test(v.lang) ? 1 : 0);
+  return english.sort((a, b) => score(b) - score(a))[0];
 }
 function talk(text) {
   cancelVoice();
@@ -111,20 +149,18 @@ function talk(text) {
     u.pitch = ['sad', 'concerned', 'sinister'].includes(state.expression)
       ? 0.94
       : state.expression === 'excited' || state.expression === 'surprised'
-        ? 1.19
-        : 1.09;
-    const voices = speechSynthesis.getVoices();
-    const v =
-      voices.find(
-        (v) =>
-          /^en[-_]US/i.test(v.lang) &&
-          /Samantha|Zira|Jenny|Aria|Female|Google US English/i.test(v.name),
-      ) || voices.find((v) => /^en[-_]US/i.test(v.lang));
-    if (v) u.voice = v;
+        ? 1.07
+        : 1.01;
+    const voice = chooseVoice(speechSynthesis.getVoices());
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang;
+    }
+    let syncWord;
     u.onstart = () => {
       if (token !== speechToken) return;
       clearTimeout(fallbackTimer);
-      startVisemes(text, token);
+      syncWord = startVisemes(text, token, u.rate);
       fallbackTimer = setTimeout(
         () => {
           if (token === speechToken) {
@@ -137,14 +173,13 @@ function talk(text) {
     };
     u.onboundary = (e) => {
       if (token !== speechToken) return;
-      if (e.name === 'word') {
+      if (e.name === 'word' && activeUtterance === u) {
         const wordLength =
           e.charLength ||
           /^[^\s]+/.exec(text.slice(e.charIndex))?.[0].length ||
           1;
         revealTo(text, e.charIndex + wordLength, token);
-        const c = text[e.charIndex]?.toLowerCase();
-        mouthShape(/[ou]/.test(c) ? 'o' : /[aeiy]/.test(c) ? 'a' : 'e');
+        syncWord?.(e.charIndex);
       }
     };
     u.onend = () => {
@@ -162,7 +197,6 @@ function talk(text) {
         $('modeLabel').textContent = 'Groq · voice unavailable, text shown';
       }
     };
-    speechSynthesis.speak(u);
     // A few browsers do not emit speech events when playback is blocked.
     clearTimeout(fallbackTimer);
     fallbackTimer = setTimeout(() => {
@@ -172,8 +206,10 @@ function talk(text) {
       finishWriting(text, token);
       stopVoice();
       $('modeLabel').textContent = 'Groq · voice unavailable, text shown';
-    }, 1800);
+    }, 3500);
+    speechSynthesis.speak(u);
   } catch {
+    activeUtterance = null;
     finishWriting(text, token);
     stopVoice();
     $('modeLabel').textContent = 'Groq · voice unavailable, text shown';

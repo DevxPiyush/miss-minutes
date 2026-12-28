@@ -43,7 +43,9 @@ test('serves front end, hides credentials and reports server configuration', asy
   assert.doesNotMatch(html, /test-only-secret/);
   assert.equal(await (await fetch(base + '/index.html')).text(), html);
   assert.ok(html.includes('./public/js/app.js'));
-  for (const [, asset] of html.matchAll(/(?:src|href)="(\.\/public\/[^"]+)"/g)) {
+  for (const [, asset] of html.matchAll(
+    /(?:src|href)="(\.\/public\/[^"]+)"/g,
+  )) {
     assert.equal((await fetch(new URL(asset, base))).status, 200, asset);
   }
   assert.equal((await fetch(base + '/public/css/russo-one.woff2')).status, 200);
@@ -161,7 +163,12 @@ test('upstream rate limit and malformed responses are handled safely', async (t)
 test('deployment export serves the frontend and API without binding on import', async (t) => {
   assert.equal(deploymentServer.listening, false);
   const base = await runServer(t, undefined, deploymentServer);
-  for (const path of ['/', '/js/app.js', '/api/health']) {
+  for (const path of [
+    '/',
+    '/js/app.js',
+    '/public/css/desk.png',
+    '/api/health',
+  ]) {
     assert.equal((await fetch(base + path)).status, 200, path);
   }
   assert.equal((await fetch(base + '/favicon.ico')).status, 204);

@@ -12,6 +12,7 @@ const assets = new Map([
   ['/css/russo-one.woff2', 'font/woff2'],
   ['/css/russo-one-LICENSE.txt', 'text/plain'],
   ['/css/app.css', 'text/css'],
+  ['/css/desk.png', 'image/png'],
   ...['app', 'character', 'speech', 'state'].map((name) => [
     '/js/' + name + '.js',
     'text/javascript',
@@ -43,7 +44,7 @@ export function createApp({
           'X-Content-Type-Options': 'nosniff',
           'Referrer-Policy': 'no-referrer',
           'Content-Security-Policy':
-            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
         });
         res.end(asset);
         return;

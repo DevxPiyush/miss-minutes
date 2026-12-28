@@ -87,8 +87,85 @@ function setAnimation(a, ms = 0) {
   animations.forEach((x) => holo.classList.remove('anim-' + x));
   holo.classList.add('anim-' + a);
   state.animation = a;
+  if (a === 'walk') desk.pause = 0;
   if (ms) movementTimer = setTimeout(() => setAnimation('float'), ms);
 }
+// Travel in character-local pixels. A planted boot moves back at the
+// same speed as the body moves forward, with the other foot in the air.
+const desk = {
+  scale: 1,
+  limit: 0,
+  x: 0,
+  direction: 1,
+  pause: 700,
+  phase: 0,
+  moving: false,
+  speed: 0,
+  beat: 0,
+  hand: 1,
+  sinceBeat: 1000,
+};
+export function accentWord(word) {
+  if (reduced.matches || desk.sinceBeat < 750) return;
+  if (word.length < 5 && desk.sinceBeat < 1400) return;
+  desk.sinceBeat = 0;
+  desk.hand *= -1;
+}
+function updateExpressionMotion(dt) {
+  desk.sinceBeat += dt;
+  const progress = Math.min(1, desk.sinceBeat / 560);
+  desk.beat =
+    state.speaking && !reduced.matches ? Math.sin(progress * Math.PI) ** 2 : 0;
+  const sway = desk.moving ? Math.sin(desk.phase) * 1.2 : 0;
+  holo.style.setProperty('--tilt', sway + desk.beat * desk.hand * 3 + 'deg');
+  holo.style.setProperty('--nod', desk.beat * 3 + 'px');
+}
+function stepOnDesk(dt) {
+  const requested = state.animation === 'walk';
+  const idle = state.animation === 'float' && !state.busy;
+  const gentle = ['sad', 'concerned', 'bored'].includes(state.expression);
+  const enabled = !reduced.matches && (requested || idle);
+  desk.pause = Math.max(0, desk.pause - dt);
+  const pace = requested
+    ? 0.056
+    : gentle
+      ? 0.023
+      : state.speaking
+        ? 0.034
+        : 0.046;
+  const remaining = desk.limit - desk.direction * desk.x;
+  const targetSpeed =
+    pace * Math.min(1, Math.sqrt(Math.max(0, remaining) / 12));
+  const moving = enabled && desk.limit > 0 && !desk.pause;
+  desk.speed = moving
+    ? desk.speed + (targetSpeed - desk.speed) * (1 - Math.exp(-dt / 125))
+    : 0;
+  if (!moving && !desk.moving) return;
+  desk.moving = moving;
+  if (moving) {
+    const delta = Math.min(dt * desk.speed, remaining);
+    desk.x += desk.direction * delta;
+    desk.phase += (delta * Math.PI) / 18;
+    if (Math.abs(desk.x) >= desk.limit - 0.01) {
+      desk.direction *= -1;
+      desk.pause = requested ? 220 : state.speaking ? 950 : 1800;
+    }
+  }
+  const weight = Math.min(1, desk.speed / 0.018);
+  const swing = moving ? Math.sin(desk.phase) * weight : 0;
+  const bob = -3 * swing * swing;
+  const stride = moving
+    ? (weight * desk.direction * 18 * Math.asin(Math.cos(desk.phase))) / Math.PI
+    : 0;
+  const style = $('experience').style;
+  style.setProperty('--travel', desk.x * desk.scale + 'px');
+  style.setProperty('--speech-shift', desk.x * desk.scale * 0.45 + 'px');
+  holo.style.setProperty('--bob', bob + 'px');
+  holo.style.setProperty('--stride', stride + 'px');
+  holo.style.setProperty('--left-lift', -bob - 12 * Math.max(0, -swing) + 'px');
+  holo.style.setProperty('--right-lift', -bob - 12 * Math.max(0, swing) + 'px');
+}
+
 /* Curved rubber-hose rig: two cubic paths, with wrist and hand attached to the tangent.
        Interpolation avoids broken elbow seams and pose jumps. */
 (() => {
@@ -114,7 +191,7 @@ function setAnimation(a, ms = 0) {
   }));
   function target(side, t) {
     const right = side === 'r',
-      a = state.animation,
+      a = desk.moving ? 'walk' : state.animation,
       e = state.expression;
     const phase = right ? 0 : Math.PI;
     if (a === 'clasp')
@@ -147,7 +224,7 @@ function setAnimation(a, ms = 0) {
       return [94, 105 + z * 10, 114, 111 + z * 28, 119, 98 + z * 30, z * 9];
     }
     if (a === 'walk') {
-      const z = Math.sin(t * 10 + phase);
+      const z = desk.direction * Math.cos(desk.phase + phase);
       return [
         83,
         113,
@@ -173,9 +250,21 @@ function setAnimation(a, ms = 0) {
     const t = prefersStill.matches ? 0 : now / 1000;
     const dt = Math.max(0, Math.min(70, now - last));
     last = now;
+    stepOnDesk(dt);
+    updateExpressionMotion(dt);
     for (const l of limbs) {
+      const conversational =
+        state.animation === 'float' || state.animation === 'walk';
+      const emphasis =
+        conversational && l.id === (desk.hand > 0 ? 'r' : 'l') ? desk.beat : 0;
       const dest = target(l.id, t),
         f = prefersStill.matches ? 1 : 1 - Math.exp(-dt / 85);
+      if (emphasis) {
+        const gesture = [92, 120, 120, 138, 119, 113, 16];
+        dest.forEach((v, i) => {
+          dest[i] += (gesture[i] - v) * emphasis;
+        });
+      }
       l.pose = l.pose.map((v, i) => v + (dest[i] - v) * f);
       const [x1, y1, x2, y2, x, y, roll] = l.pose;
       const d =
@@ -187,11 +276,13 @@ function setAnimation(a, ms = 0) {
         `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle.toFixed(2)}) scale(.91)`,
       );
       const open =
+        emphasis > 0.25 ||
         ['dance', 'hands'].includes(state.animation) ||
         state.expression === 'surprised' ||
         (l.id === 'r' && state.animation === 'wave') ||
         state.expression === 'confused' ||
         (l.id === 'r' &&
+          !desk.moving &&
           state.animation === 'float' &&
           !['angry', 'sinister', 'bored', 'sad', 'concerned'].includes(
             state.expression,
@@ -213,9 +304,18 @@ function scaleCharacter() {
   const space = $('projectionSpace');
   let h = space.clientHeight,
     w = space.clientWidth;
-  let scale = Math.max(0.48, Math.min(2.8, (h - 42) / 270, (w - 24) / 288));
+  let scale = Math.max(0.48, Math.min(2.8, (h - 42) / 270, (w - 16) / 362));
+  desk.scale = scale;
+  desk.limit = Math.max(0, Math.min((w * 0.19) / scale, w / (2 * scale) - 144));
+  desk.x = Math.max(-desk.limit, Math.min(desk.limit, desk.x));
+  const scene = $('experience').style;
+  scene.setProperty('--travel', desk.x * scale + 'px');
+  scene.setProperty('--scene-height', Math.max(630, h + 380) + 'px');
   // Keep the bubble close when the character is constrained by screen width.
-  $('experience').style.setProperty('--stage-gap', Math.max(0, h - 42 - scale * 270) + 'px');
+  $('experience').style.setProperty(
+    '--stage-gap',
+    Math.max(0, h + 9 - scale * 270) + 'px',
+  );
   $('mixxAnchor').style.setProperty('--character-scale', scale.toFixed(3));
 }
 new ResizeObserver(scaleCharacter).observe($('projectionSpace'));

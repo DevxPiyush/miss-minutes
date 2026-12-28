@@ -7,6 +7,8 @@ async function browserHarness({
   answers,
   voice = true,
   providerError = false,
+  reducedMotion = false,
+  voices = [],
 } = {}) {
   const nodes = new Map(),
     intervals = new Map(),
@@ -25,7 +27,11 @@ async function browserHarness({
         attrs,
         events,
         classes,
-        style: { setProperty() {} },
+        style: {
+          setProperty(key, value) {
+            this[key] = value;
+          },
+        },
         classList: {
           add: (...a) => a.forEach((x) => classes.add(x)),
           remove: (...a) => a.forEach((x) => classes.delete(x)),
@@ -59,7 +65,7 @@ async function browserHarness({
   const speech = {
     cancel() {},
     getVoices() {
-      return [];
+      return voices;
     },
     speak(u) {
       spoken.push(u);
@@ -88,7 +94,7 @@ async function browserHarness({
       },
       setItem() {},
     },
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => ({ matches: reducedMotion }),
     ResizeObserver: class {
       observe() {}
     },
@@ -144,6 +150,9 @@ async function browserHarness({
     element,
     requests,
     spoken,
+    advance(frames) {
+      for (let i = 0; i < frames; i++) frame((t += 16.7));
+    },
     async submit(text) {
       element('chatInput').value = text;
       await element('chatForm').events.submit({ preventDefault() {} });
@@ -242,4 +251,43 @@ test('history renders plain text and clears with the conversation', async () => 
   h.element('historyBtn').onclick();
   assert.equal(list.children.length, 0);
   assert.match(list.textContent, /will appear/);
+});
+
+test('walking travels across the desk and respects reduced motion', async () => {
+  const answers = [
+    { reply: 'Here I go!', expression: 'happy', gesture: 'walk' },
+  ];
+  for (const reducedMotion of [false, true]) {
+    const h = await browserHarness({ answers, reducedMotion });
+    await h.submit('Take a walk');
+    const travel = parseFloat(h.element('experience').style['--travel']);
+    if (reducedMotion) assert.equal(travel, 0);
+    else assert.ok(travel > 0 && travel <= 930 * 0.19);
+  }
+});
+
+test('spoken conversation keeps walking, nods on words and ignores canceled speech', async () => {
+  const h = await browserHarness({
+    answers: [
+      { reply: 'Welcome back, friend!', expression: 'happy', gesture: 'float' },
+    ],
+    voices: [
+      { lang: 'en-US', name: 'Basic' },
+      { lang: 'en-GB', name: 'Sonia Natural' },
+    ],
+  });
+  await h.submit('Hi again');
+  const u = h.spoken[0];
+  assert.equal(u.voice.name, 'Sonia Natural');
+  assert.equal(u.lang, 'en-GB');
+  assert.ok(parseFloat(h.element('experience').style['--travel']) > 0);
+  u.onboundary({ name: 'word', charIndex: 14, charLength: 6 });
+  h.advance(15);
+  const style = h.element('mixxHolo').style;
+  assert.ok(parseFloat(style['--nod']) > 2);
+  h.element('voiceBtn').events.click();
+  u.onboundary({ name: 'word', charIndex: 0, charLength: 7 });
+  h.advance(1);
+  assert.equal(style['--nod'], '0px');
+  assert.equal(h.element('speechBubble').textContent, u.text);
 });

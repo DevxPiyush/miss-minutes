@@ -33,7 +33,10 @@ input:focus-visible {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: minmax(clamp(95px, 22svh, 210px), max-content) minmax(290px, 1fr) auto;
+  grid-template-rows: minmax(clamp(95px, 22svh, 210px), max-content) minmax(
+      290px,
+      1fr
+    ) auto;
   min-height: max(510px, 100svh);
   padding: clamp(12px, 3vw, 28px);
   overflow: clip;
@@ -105,10 +108,13 @@ input:focus-visible {
   clip-path: polygon(13% 0, 100% 0, 0 100%, 19% 38%);
 }
 #speechBubble {
-  font: 400 clamp(20px, 3.8svh, 32px)/1.22 'Russo One', 'Arial Black', sans-serif;
+  font:
+    400 clamp(20px, 3.8svh, 32px) / 1.22 'Russo One',
+    'Arial Black',
+    sans-serif;
   color: var(--ink);
   text-transform: uppercase;
-  letter-spacing: .025em;
+  letter-spacing: 0.025em;
   text-align: center;
   text-wrap: balance;
   margin: 0;
@@ -536,7 +542,10 @@ dialog p {
   #experience {
     padding: 14px 12px;
     min-height: max(480px, 100svh);
-    grid-template-rows: minmax(clamp(92px, 22svh, 210px), max-content) minmax(245px, 1fr) auto;
+    grid-template-rows: minmax(clamp(92px, 22svh, 210px), max-content) minmax(
+        245px,
+        1fr
+      ) auto;
   }
   .dialogue {
     margin-left: 23vw;
@@ -1357,4 +1366,66 @@ dialog code {
 button:focus-visible {
   outline: 2px solid #ffd199;
   outline-offset: 2px;
+}
+
+/* The desk stays at foot level even when a long reply extends the page. */
+#experience {
+  background:
+    linear-gradient(transparent 78%, #10070290),
+    url('./desk.png') center bottom / max(100%, min(135svh, 127vw))
+      var(--scene-height, 100svh) no-repeat,
+    #221007;
+}
+.projection-space::before {
+  display: none;
+}
+.mixx-anchor {
+  bottom: -25px;
+  translate: var(--travel, 0px) 0;
+}
+.mixx-anchor::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 253px;
+  width: 153px;
+  height: 19px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse,
+    #1a0601ed,
+    #35130688 44%,
+    transparent 71%
+  );
+}
+.mixx-holo:is(.anim-float, .anim-walk) :is(.mixx-body-wrap, .leg) {
+  animation: none;
+  transition: none;
+}
+.mixx-holo:is(.anim-float, .anim-walk) .mixx-body-wrap {
+  transform: translateY(var(--bob, 0px));
+}
+.leg-left {
+  translate: var(--stride, 0px) var(--left-lift, 0px);
+}
+.leg-right {
+  translate: calc(-1 * var(--stride, 0px)) var(--right-lift, 0px);
+}
+.mixx-holo .boot {
+  filter: drop-shadow(0 2px 1px #41170199);
+}
+.dialogue:not(:has(.extended)) {
+  translate: clamp(-9vw, var(--speech-shift, 0px), 1vw) 0;
+}
+.meta {
+  color: #f5d2a6;
+  text-shadow: 0 1px 4px black;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mixx-holo .clock-body {
+    rotate: var(--tilt, 0deg);
+    translate: 0 var(--nod, 0px);
+    transition: rotate 90ms linear, translate 90ms linear;
+  }
 }
