@@ -150,13 +150,15 @@ function talk(text) {
     const u = new SpeechSynthesisUtterance(text);
     activeUtterance = u;
     u.lang = 'en-US';
-    u.rate = ['sad', 'concerned', 'bored'].includes(state.expression)
-      ? 0.88
+    u.rate = ['sad', 'concerned', 'bored', 'sinister', 'suspicious'].includes(state.expression)
+      ? 0.86
       : state.expression === 'excited'
         ? 1.08
         : 0.99;
-    u.pitch = ['sad', 'concerned', 'sinister'].includes(state.expression)
-      ? 0.94
+    u.pitch = ['sinister', 'suspicious'].includes(state.expression)
+      ? 0.84
+      : ['sad', 'concerned'].includes(state.expression)
+        ? 0.94
       : state.expression === 'excited' || state.expression === 'surprised'
         ? 1.07
         : 1.01;
